@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StablePay | 商家收款實驗室</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap line">
+        <strong class="brand">Stable<span>Pay</span></strong>
+        <nav>
+          <a href="/show" target="_blank" rel="noopener">互動簡報 ↗</a
+          ><a href="/evidence.csv" download="trials.csv">實驗 CSV ↓</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="headline line">
+        <div>
+          <div class="kicker">LOCAL EVM &nbsp; / &nbsp; 31337</div>
+          <h1>商家收款實驗室</h1>
+        </div>
+        <div class="right"><span id="tip">連線中</span><small id="hash"></small></div>
+      </div>
+      <section class="summary">
+        <div>
+          <div class="cap">商家鏈上餘額 <span id="matched"></span></div>
+          <div class="balance"><b id="merchant">—</b> <span>dUSD</span></div>
+          <p class="wallet" id="wallet"></p>
+        </div>
+        <div class="rule">
+          <label for="policy">模擬出貨門檻</label
+          ><select id="policy">
+            <option value="3">固定 3 次確認</option>
+            <option value="tiered">依金額分級</option>
+            <option value="1">固定 1 次確認</option>
+            <option value="2">固定 2 次確認</option>
+            <option value="4">固定 4 次確認</option>
+            <option value="5">固定 5 次確認</option>
+            <option value="6">固定 6 次確認</option></select
+          ><small id="hint"></small>
+        </div>
+      </section>
+      <p id="message" role="status">正在讀取本機帳本。</p>
+      <div class="columns">
+        <div class="primary">
+          <section>
+            <h2>新增訂單</h2>
+            <form class="entry" id="create">
+              <div class="input">
+                <input
+                  id="amount"
+                  type="text"
+                  inputmode="decimal"
+                  aria-label="訂單金額"
+                  value="25.50"
+                  maxlength="13"
+                  required
+                /><span>dUSD</span>
+              </div>
+              <button class="main">建立訂單</button>
+            </form>
+            <div class="line ordersHead">
+              <h2 id="orderCount">收款訂單</h2>
+              <label
+                >付款人
+                <select id="buyer">
+                  <option>Alice</option>
+                  <option>Bob</option>
+                </select></label
+              >
+            </div>
+            <div id="orders"></div>
+          </section>
+          <section>
+            <div class="line">
+              <h2>操作紀錄</h2>
+              <span id="count" class="muted"></span>
+            </div>
+            <div id="logs"></div>
+          </section>
+        </div>
+        <aside>
+          <section>
+            <h2>確認與區塊重組</h2>
+            <p>付款所在的區塊算第 1 次確認。每增加一個空區塊，確認數就多 1。</p>
+            <div class="buttons">
+              <button id="one">增加 1 個區塊</button><button id="two">增加 2 個區塊</button>
+            </div>
+            <div class="divider"></div>
+            <p id="replaceInfo"></p>
+            <div class="stack">
+              <button id="replace" class="warn">替換成空區塊</button
+              ><button id="cancelFork">替換成商家取消</button> <button id="sync">再次同步對帳</button>
+            </div>
+            <small>可替換最近一筆付款及後續空區塊。再次開單、取消或付款會更新此操作範圍。</small>
+          </section>
+          <section id="comparison"></section>
+          <details>
+            <summary>本機合約地址</summary>
+            <div id="contracts"></div>
+          </details>
+        </aside>
+      </div>
+      <footer>
+        僅供教學。dUSD
+        是本機模擬代幣，無美元儲備或兌付承諾。畫面只顯示出貨條件，沒有執行出貨。重啟服務會開啟新測試鏈。
+      </footer>
+    </main>
+  </body>
+</html>

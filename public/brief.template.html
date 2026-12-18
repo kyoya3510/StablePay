@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StablePay　穩定幣收款與區塊重組對帳</title>
+    <style>
+      :root {
+        --paper: #f8faf7;
+        --ink: #16323b;
+        --muted: #526970;
+        --teal: #006e60;
+        --line: #ccd9d6;
+        --hot: #af471f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        font:
+          clamp(17px, 1.55vw, 25px) / 1.58 'Segoe UI',
+          'Microsoft JhengHei',
+          'Noto Sans CJK TC',
+          sans-serif;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      body:has(.cover.on) {
+        background: #102f38;
+      }
+      button,
+      select {
+        font: inherit;
+        border: 1px solid #9fb9b4;
+        border-radius: 6px;
+        background: transparent;
+        padding: 0.35em 0.75em;
+        color: inherit;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      select {
+        background: var(--paper);
+        color: var(--ink);
+      }
+      button:hover,
+      button:focus-visible {
+        background: #d2efe5;
+        color: #103737;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: auto;
+      }
+      nav,
+      main,
+      footer,
+      #notes {
+        width: min(100%, 1480px);
+        padding-inline: 6vw;
+        margin: auto;
+      }
+      nav,
+      footer,
+      .flex,
+      .controls,
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1em;
+      }
+      nav,
+      footer {
+        font-size: clamp(14px, 1.1vw, 18px);
+        min-height: 9vh;
+      }
+      nav {
+        color: var(--muted);
+      }
+      nav b {
+        font-size: 1.35em;
+        letter-spacing: -0.04em;
+      }
+      nav b span {
+        color: var(--teal);
+      }
+      nav .flex,
+      footer .flex {
+        gap: 0.65em;
+      }
+      section {
+        min-height: 80vh;
+        display: none;
+        padding-block: 3vh;
+        flex-direction: column;
+        justify-content: center;
+      }
+      section.on {
+        display: flex;
+      }
+      section[hidden] {
+        display: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(40px, 5.3vw, 88px);
+        line-height: 1.28;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: clamp(30px, 3.2vw, 52px);
+        line-height: 1.3;
+        letter-spacing: -0.035em;
+      }
+      h3 {
+        font-size: 1.08em;
+      }
+      p {
+        margin: 0.5em 0;
+      }
+      strong,
+      .green {
+        color: var(--teal);
+      }
+      .hot {
+        color: var(--hot);
+      }
+      .cover {
+        color: white;
+      }
+      .cover p {
+        color: #c9dcda;
+        font-size: 1.18em;
+        margin-top: 1em;
+      }
+      .cover h1 span,
+      body:has(.cover.on) nav b span {
+        color: #78e0bd;
+      }
+      body:has(.cover.on) nav,
+      body:has(.cover.on) footer {
+        color: #d6edeb;
+      }
+      .cover .small {
+        color: #afd3cc;
+        margin-top: 3em;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0.55em 0 1.4em;
+        max-width: 50em;
+      }
+      #heads {
+        white-space: pre-line;
+      }
+      .small,
+      .source {
+        font-size: 0.78em;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .source {
+        font-size: clamp(13px, 1.05vw, 17px);
+        margin-top: 2em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        padding: 0.53em 0.45em;
+      }
+      th {
+        font-size: 0.88em;
+        color: var(--muted);
+        font-weight: 550;
+        border-bottom: 2px solid #648b87;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      tr.total td {
+        border-top: 2px solid #648b87;
+        font-weight: 750;
+        color: var(--teal);
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr;
+        gap: 5vw;
+        align-items: start;
+      }
+      .split > * {
+        min-width: 0;
+      }
+      .pair {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stack {
+        display: grid;
+        gap: 1.05em;
+      }
+      .step {
+        display: grid;
+        grid-template-columns: 2em 1fr;
+        gap: 0.65em;
+        align-items: baseline;
+      }
+      .step b:first-child {
+        color: var(--teal);
+        font-weight: 600;
+      }
+      .rule {
+        border-top: 1px solid var(--line);
+        padding-top: 0.65em;
+        margin-top: 0.7em;
+      }
+      .measure {
+        font-size: clamp(44px, 5.4vw, 90px);
+        font-weight: 750;
+        line-height: 1.16;
+        color: var(--teal);
+        letter-spacing: -0.04em;
+      }
+      .measure small {
+        font-size: 0.35em;
+        letter-spacing: 0;
+      }
+      .controls {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        font-size: 0.85em;
+        margin: 0 0 1.25em;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 0.55em;
+      }
+      #trace td {
+        padding: 0.42em 0.35em;
+      }
+      .compact {
+        font-size: 0.92em;
+      }
+      #trace td:first-child {
+        padding-left: 0;
+      }
+      #caseInfo {
+        margin-top: 0.6em;
+      }
+      #caseInfo summary {
+        cursor: pointer;
+      }
+      code {
+        font:
+          0.87em/1.4 Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      #notes {
+        background: #e7f1ec;
+        padding-block: 1.2em;
+        color: var(--ink);
+        font-size: 18px;
+        border-radius: 8px;
+      }
+      #notes[hidden] {
+        display: none;
+      }
+      #notes a {
+        color: var(--teal);
+      }
+      #notes p {
+        margin: 0 0 0.6em;
+      }
+      #next {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #fff;
+      }
+      body:has(.cover.on) #next {
+        background: #79dfbe;
+        color: #102f38;
+      }
+      .bar {
+        gap: 0.65em;
+        display: grid;
+        grid-template-columns: 5.5em 1fr 4em;
+        font-size: 0.88em;
+        margin: 0.6em 0;
+      }
+      .bar b {
+        text-align: right;
+      }
+      meter {
+        width: 100%;
+        height: 1.6em;
+        appearance: none;
+        background: transparent;
+        border: none;
+      }
+      meter::-webkit-meter-bar {
+        background: #dce7e4;
+        border: none;
+        border-radius: 0;
+        height: 0.8em;
+      }
+      meter::-webkit-meter-optimum-value {
+        background: #007664;
+        border-radius: 0;
+      }
+      meter.base::-webkit-meter-optimum-value {
+        background: #6e858b;
+      }
+      #pos {
+        min-width: 3.5em;
+        text-align: center;
+      }
+      #cue {
+        max-width: 34em;
+      }
+      .chapter {
+        font-size: 1.06em;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        margin-bottom: 1.5em;
+        color: #bbd9d9;
+      }
+      @media screen and (max-width: 880px) {
+        nav,
+        main,
+        footer,
+        #notes {
+          padding-inline: 5vw;
+        }
+        .split {
+          grid-template-columns: 1fr;
+          gap: 1em;
+        }
+        .controls {
+          gap: 0.55em;
+        }
+        .headline {
+          font-size: 28px;
+        }
+        nav,
+        footer {
+          min-height: 70px;
+        }
+        section {
+          min-height: calc(100svh - 140px);
+        }
+        #cue {
+          display: none;
+        }
+        footer {
+          justify-content: center;
+        }
+        .cover p {
+          font-size: 1em;
+        }
+        .cover h1 {
+          font-size: clamp(33px, 7.5vw, 54px);
+        }
+        .sub {
+          margin-bottom: 1em;
+        }
+        table {
+          font-size: 0.92em;
+        }
+        td,
+        th {
+          padding: 0.4em 0.15em;
+        }
+        .controls select {
+          padding: 0.3em;
+        }
+        .compact {
+          font-size: 0.85em;
+        }
+        #trace {
+          font-size: 0.86em;
+        }
+        nav .flex {
+          gap: 0.35em;
+        }
+        nav button {
+          padding: 0.3em 0.6em;
+        }
+        .cover .small {
+          margin-top: 2em;
+        }
+      }
+      @media screen and (max-width: 500px) {
+        nav .mode {
+          display: none;
+        }
+        footer .flex {
+          gap: 0.4em;
+        }
+        h2 {
+          font-size: 27px;
+        }
+        .small {
+          font-size: 14px;
+        }
+        .source {
+          margin-top: 1.2em;
+        }
+        #trace {
+          font-size: 0.79em;
+        }
+        select {
+          padding: 0.4em;
+        }
+        #pos {
+          min-width: 3em;
+        }
+        .controls {
+          font-size: 15px;
+        }
+        .step {
+          grid-template-columns: 1.5em 1fr;
+        }
+        .sub {
+          font-size: 16px;
+        }
+      }
+      @page {
+        size: 13.33333in 7.5in;
+        margin: 0;
+      }
+      @media print {
+        body,
+        body:has(.cover.on) {
+          background: white;
+          font-size: 21px;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        nav,
+        footer,
+        #notes {
+          display: none !important;
+        }
+        main {
+          padding: 0;
+          width: 100%;
+        }
+        section,
+        section[hidden] {
+          display: flex !important;
+          min-height: 0;
+          height: 7.5in;
+          padding: 4.5% 6%;
+          break-after: page;
+        }
+        section:last-child {
+          break-after: auto;
+        }
+        .cover {
+          background: #102f38;
+        }
+        h1 {
+          font-size: 64px;
+        }
+        h2 {
+          font-size: 42px;
+        }
+        .source {
+          font-size: 15px;
+        }
+        .controls select {
+          appearance: none;
+          border: 0;
+          font-weight: 650;
+        }
+        details {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <b>Stable<span>Pay</span></b>
+      <div class="flex">
+        <span class="mode">本機實驗資料回放</span><button id="toggle">資料來源</button
+        ><button id="screen">全螢幕</button>
+      </div>
+    </nav>
+    <main>
+      <section class="on cover">
+        <div class="chapter">資訊工程專題研究</div>
+        <h1>穩定幣收款系統的<br /><span>區塊重組與自動對帳</span></h1>
+        <p>商家看到付款後，該等多久才能出貨？</p>
+        <div class="small">
+          StablePay 2.0　／　2026 年 12 月<br />本機 Ethereum 虛擬機實驗，使用無兌付功能的模擬代幣
+          dUSD
+        </div>
+      </section>
+      <section>
+        <h2>一張訂單有兩個不同的判斷</h2>
+        <p class="sub">當 Alice 支付 25.50 dUSD，商家要核對款項，也要決定何時交貨</p>
+        <div class="split">
+          <table>
+            <thead>
+              <tr>
+                <th>流程</th>
+                <th>商家餘額</th>
+                <th>訂單顯示</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>商家開單</td>
+                <td>0.00</td>
+                <td>待付款</td>
+              </tr>
+              <tr>
+                <td>Alice 授權額度</td>
+                <td>0.00</td>
+                <td>待付款</td>
+              </tr>
+              <tr>
+                <td>合約完成轉帳</td>
+                <td>25.50</td>
+                <td>已付款，確認 1/3</td>
+              </tr>
+              <tr>
+                <td>再增加兩個區塊</td>
+                <td>25.50</td>
+                <td class="green">達到出貨門檻</td>
+              </tr>
+            </tbody>
+          </table>
+          <div>
+            <h3>核對款項</h3>
+            <p>合約記錄付款人和金額。後端讀取事件，在 SQLite 更新訂單。</p>
+            <h3 class="rule">出貨判斷</h3>
+            <p>假設商家要求 3 次確認。含付款的區塊算第 1 次，還要再等 2 個區塊。</p>
+          </div>
+        </div>
+        <div class="source">
+          依據 ERC-20 授權與轉帳規格及本機操作流程。確認次數是本研究自訂的門檻。
+        </div>
+      </section>
+      <section>
+        <h2>區塊高度一樣，付款還在嗎？</h2>
+        <p class="sub">對照鏈上合約與兩種對帳方法。每次替換後，鏈高都維持不變</p>
+        <div class="controls">
+          <label
+            >新分支<select id="variant">
+              <option value="pending">付款消失</option>
+              <option value="cancelled">商家取消</option>
+              <option value="repay">Bob 改付</option>
+            </select></label
+          >
+          <label
+            >金額<select id="amount">
+              <option>2</option>
+              <option>10</option>
+              <option>50</option>
+              <option selected>200</option>
+            </select>
+            dUSD</label
+          >
+          <label
+            >替換深度<select id="depth">
+              <option>1</option>
+              <option>2</option>
+              <option selected>3</option>
+              <option>4</option>
+              <option>5</option>
+              <option>6</option>
+            </select>
+            個區塊</label
+          >
+        </div>
+        <div class="split">
+          <div>
+            <table class="compact" id="trace">
+              <thead>
+                <tr>
+                  <th>資料來源</th>
+                  <th>付款狀態</th>
+                  <th>付款人</th>
+                </tr>
+              </thead>
+              <tbody id="traceBody"></tbody>
+            </table>
+            <details id="caseInfo" class="small">
+              <summary>檢視完整區塊雜湊和交易證據</summary>
+              <div id="proof"></div>
+            </details>
+          </div>
+          <div>
+            <h3 id="evidence"></h3>
+            <p id="heads" class="small"></p>
+            <p id="result" class="rule"></p>
+          </div>
+        </div>
+        <div class="source">本頁取自 72 組區塊替換實驗，使用已保存的本機交易紀錄。</div>
+      </section>
+      <section>
+        <h2>後端如何把帳本修回來？</h2>
+        <p class="sub">以第 45 組實驗為例，兩條鏈的第 10 個區塊有不同雜湊，最後相同的區塊是第 7 個</p>
+        <div class="split">
+          <div class="stack">
+            <div class="step">
+              <b>01</b>
+              <div>
+                <h3>比對雜湊，找出共同祖先</h3>
+                從第 10 個區塊向前比對。第 8 到 10 個區塊都已改變。
+              </div>
+            </div>
+            <div class="step">
+              <b>02</b>
+              <div>
+                <h3>取代分歧的紀錄</h3>
+                保留最早的開單事件，撤下舊付款，讀入新分支上的區塊與事件。
+              </div>
+            </div>
+            <div class="step">
+              <b>03</b>
+              <div>
+                <h3>重算受影響的訂單</h3>
+                這筆訂單只剩開單事件，因此回到待付款。其他訂單照舊。
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3>中途出錯怎麼辦？</h3>
+            <p>區塊、事件、訂單和修復紀錄共用一筆 SQLite 交易。</p>
+            <p class="rule">若重建時發生例外，系統保留原本的一致版本，下次同步再試。</p>
+          </div>
+        </div>
+        <div class="source">
+          演算法依據區塊父雜湊與事件順序。測試包含中途拋出例外、重複事件與重開資料庫。
+        </div>
+      </section>
+      <section>
+        <h2>72 次替換後，重建帳本都與合約一致</h2>
+        <p class="sub">每種替換情境測試 4 種金額和 6 種深度。五項核對欄位中有一項不同即判為不一致</p>
+        <div class="split">
+          <table>
+            <thead>
+              <tr>
+                <th>情境</th>
+                <th>組數</th>
+                <th>只看高度<br />不一致</th>
+                <th>雜湊重建<br />不一致</th>
+              </tr>
+            </thead>
+            <tbody id="counts"></tbody>
+          </table>
+          <div>
+            <h3>為什麼要看付款人？</h3>
+            <p>Bob 改付的 24 組中，金額及付款狀態都沒變。只查餘額會漏掉原先仍記成 Alice 的錯帳。</p>
+            <p class="rule small">
+              實驗刻意讓付款區塊消失或改變。這些比例不能用來估計公鏈發生重組的機率。
+            </p>
+          </div>
+        </div>
+        <div class="source">
+          資料來自 96 組本機 EVM 實驗。核對欄位包含訂單 ID、商家、金額、狀態及付款人。
+        </div>
+      </section>
+      <section>
+        <h2>每次從頭掃描，會多做多少工作？</h2>
+        <p class="sub">新分支只替換一個付款區塊。兩種正確方法在 30 次比較中得到相同的訂單清單</p>
+        <div class="split">
+          <div>
+            <h3>每次同步的事件查詢次數</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>歷史訂單</th>
+                  <th>整段重掃</th>
+                  <th>局部重建</th>
+                </tr>
+              </thead>
+              <tbody id="sizes"></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="measure">203 <small>次對 1 次</small></div>
+            <p>有 200 筆歷史訂單時，整段重掃會查詢 203 個區塊。局部重建只需查詢新分支的 1 個區塊。</p>
+            <p class="small">局部重建另讀取 5 次區塊標頭。此處只比較事件查詢。</p>
+          </div>
+        </div>
+        <div class="source">每種歷史長度重複 10 次。整段重掃採逐區塊查詢，沒有使用範圍批次查詢。</div>
+      </section>
+      <section>
+        <h2>不同出貨門檻會放行哪些訂單？</h2>
+        <p class="sub">48 組付款消失或取消的案例中，統計替換前已達門檻的訂單總額</p>
+        <div class="controls">
+          <label
+            >比較基準<select id="policy">
+              <option value="1">固定 1 次確認</option>
+              <option value="2">固定 2 次確認</option>
+              <option value="3" selected>固定 3 次確認</option>
+              <option value="4">固定 4 次確認</option>
+              <option value="5">固定 5 次確認</option>
+              <option value="6">固定 6 次確認</option>
+            </select></label
+          >
+        </div>
+        <div class="split">
+          <div>
+            <h3>提早放行的訂單總額（dUSD）</h3>
+            <div class="bar">
+              <span id="baseLabel"></span><meter class="base" id="fixedBar" min="0" max="3144"></meter
+              ><b id="fixedValue"></b>
+            </div>
+            <div class="bar">
+              <span>金額分級</span><meter id="tierBar" min="0" max="3144"></meter
+              ><b id="tierValue"></b>
+            </div>
+            <table class="compact">
+              <thead>
+                <tr>
+                  <th>策略</th>
+                  <th>提早放行</th>
+                  <th>平均多等</th>
+                  <th>最長多等</th>
+                </tr>
+              </thead>
+              <tbody id="policyTable"></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="measure" id="difference"></div>
+            <p id="explain"></p>
+            <div class="small">
+              分級策略按 ≤5、≤20、≤100、&gt;100 dUSD 四個區間，依序要求 1、2、4、5 次確認。
+            </div>
+          </div>
+        </div>
+        <div class="source">
+          等待時間取自 24
+          組正常付款，以區塊計。訂單總額代表假設立即出貨時的暴露額，沒有實際交貨或損失。
+        </div>
+      </section>
+      <section>
+        <h2>更正帳本，仍無法追回已交付的商品</h2>
+        <p class="sub">在本組受控實驗中，對帳正確性與提早出貨的風險需要分開衡量</p>
+        <div class="split pair">
+          <div>
+            <h3>本次驗證到的結果</h3>
+            <p>對帳程式透過區塊雜湊辨認同高度替換，重新計算相關訂單，並與逐筆查詢合約的結果核對。</p>
+            <p>
+              固定 3 次和分級策略都提早放行 32 筆。分級讓較大訂單多等，將暴露額從 2,096 降至 1,224
+              dUSD。
+            </p>
+          </div>
+          <div>
+            <h3>需要更多資料才能回答的問題</h3>
+            <p>
+              若所有訂單都超過 100 dUSD，分級將多等 4 個區塊，固定 3 次只多等 2
+              個。兩者的平均等待就不再相同。
+            </p>
+            <p>後續可以使用真實訂單分布，並將鏈的最終性訊號一起納入決策。</p>
+          </div>
+        </div>
+        <div class="source">
+          模擬代幣 dUSD 沒有美元儲備或兌付功能。固定確認次數無法提供 Ethereum 共識層最終性的保證。
+        </div>
+      </section>
+    </main>
+    <aside id="notes" hidden></aside>
+    <footer>
+      <div id="cue">可用鍵盤左右鍵換頁</div>
+      <div class="flex">
+        <button id="back">上一頁</button><span id="pos"></span><button id="next">下一頁</button>
+      </div>
+    </footer>
+    <script id="data" type="application/json">
+      __DATA__
+    </script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id),
+        { trials, scale } = JSON.parse($('data').textContent);
+      const sections = Array.from(document.querySelectorAll('section'));
+      const notes = [
+        [
+          'https://ethereum.org/stablecoins/',
+          'ethereum.org，穩定幣介紹',
+        ],
+        [
+          'https://eips.ethereum.org/EIPS/eip-20',
+          'ERC-20 規格',
+        ],
+        [
+          'https://geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub',
+          'Geth 事件與重組說明',
+        ],
+        [
+          'https://www.sqlite.org/transactional.html',
+          'SQLite 交易語意',
+        ],
+        [
+          '',
+          '原始資料收錄於 evidence/trials.csv',
+        ],
+        [
+          '',
+          '原始資料收錄於 evidence/scaling.csv',
+        ],
+        [
+          '',
+          '計算依據為 evidence/trials.csv 及 policies.csv',
+        ],
+        [
+          'https://ethereum.org/developers/docs/consensus-mechanisms/pos/',
+          'Ethereum PoS 最終性說明',
+        ],
+      ];
+      let active = 0;
+      function show(i) {
+        active = Math.max(0, Math.min(i, sections.length - 1));
+        sections.forEach((s, n) => {
+          s.hidden = n !== active;
+          s.classList.toggle('on', n === active);
+        });
+        $('back').disabled = active === 0;
+        $('next').textContent = active === sections.length - 1 ? '回首頁' : '下一頁';
+        $('pos').textContent = active + 1 + ' / ' + sections.length;
+        const [url, title] = notes[active];
+        $('notes').replaceChildren();
+        if (url) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = title;
+          $('notes').append(a);
+        } else $('notes').append(title);
+        $('cue').textContent =
+          active === 2
+            ? '切換情境、金額與深度，查看逐筆證據'
+            : active === 6
+              ? '切換固定確認數，觀察金額和等待時間'
+              : '可用鍵盤左右鍵換頁';
+        window.scrollTo(0, 0);
+      }
+      $('next').onclick = () => show((active + 1) % sections.length);
+      $('back').onclick = () => show(active - 1);
+      $('toggle').onclick = () => {
+        $('notes').hidden = !$('notes').hidden;
+        $('toggle').textContent = $('notes').hidden ? '資料來源' : '隱藏來源';
+        if (!$('notes').hidden) $('notes').scrollIntoView({ block: 'nearest' });
+      };
+      $('screen').onclick = async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          $('screen').textContent = '請使用 F11';
+        }
+      };
+      document.onfullscreenchange = () => {
+        $('screen').textContent = document.fullscreenElement ? '退出全螢幕' : '全螢幕';
+      };
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'SELECT') return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          show(active + 1);
+        }
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          show(active - 1);
+        }
+        if (e.key === 'Home') show(0);
+        if (e.key === 'End') show(7);
+      });
+      function tr(id, values, style = '') {
+        const row = document.createElement('tr');
+        row.className = style;
+        for (const v of values) {
+          const cell = document.createElement('td');
+          cell.textContent = v;
+          row.append(cell);
+        }
+        $(id).append(row);
+      }
+      const types = {
+          normal: '正常付款',
+          pending: '付款消失',
+          cancelled: '商家取消',
+          repay: 'Bob 改付',
+        },
+        status = { pending: '待付款', paid: '已付款', cancelled: '已取消' },
+        person = (p) => (p === 'none' ? '無' : p);
+      const num = (v) => v.toLocaleString('en-US'),
+        short = (h) => h.slice(0, 10) + '…' + h.slice(-6);
+      function trace() {
+        const r = trials.find(
+          (x) =>
+            x.scenario === $('variant').value &&
+            +x.units === +$('amount').value * 1e6 &&
+            x.confirmations === +$('depth').value,
+        );
+        $('traceBody').replaceChildren();
+        tr('traceBody', ['舊分支', '已付款', 'Alice']);
+        tr('traceBody', ['只看高度', status[r.baselineStatus], person(r.baselinePayer)], 'hot');
+        tr('traceBody', ['雜湊重建', status[r.repairedStatus], person(r.repairedPayer)], 'green');
+        tr('traceBody', ['直接查合約', status[r.truthStatus], person(r.truthPayer)]);
+        $('evidence').textContent = '第 ' + r.trial + ' 組，鏈高維持在 ' + r.oldTip;
+        $('heads').textContent = '舊雜湊 ' + short(r.oldHash) + '\n新雜湊 ' + short(r.newHash);
+        $('result').textContent =
+          r.scenario === 'repay'
+            ? '餘額仍是 ' + r.units / 1e6 + ' dUSD，但新分支的付款人換成 Bob。'
+            : '商家餘額從 ' +
+              r.balanceBefore / 1e6 +
+              ' 變為 0 dUSD。兩條鏈最後共同的區塊是第 ' +
+              r.common +
+              ' 個。';
+        $('proof').replaceChildren();
+        for (const [s, v] of [
+          ['訂單', r.invoiceId],
+          ['Alice 交易', r.aliceTx],
+          ['舊鏈', r.oldHash],
+          ['新鏈', r.newHash],
+        ]) {
+          const p = document.createElement('p');
+          p.textContent = s + ' ';
+          const cd = document.createElement('code');
+          cd.textContent = v;
+          p.append(cd);
+          $('proof').append(p);
+        }
+      }
+      for (const k of ['variant', 'amount', 'depth']) $(k).onchange = trace;
+      for (const [k, v] of Object.entries(types)) {
+        const rows = trials.filter((r) => r.scenario === k);
+        tr('counts', [
+          v,
+          rows.length,
+          rows.filter((r) => r.baselineWrong).length,
+          rows.filter((r) => r.repairedWrong).length,
+        ]);
+      }
+      const forks = trials.filter((r) => r.scenario !== 'normal');
+      tr(
+        'counts',
+        [
+          '替換合計',
+          forks.length,
+          forks.filter((r) => r.baselineWrong).length,
+          forks.filter((r) => r.repairedWrong).length,
+        ],
+        'total',
+      );
+      for (const n of [10, 50, 200]) {
+        const r = scale.find((x) => x.prefixOrders === n);
+        tr('sizes', [n, r.fullLogReads, r.incLogReads]);
+      }
+      function policy() {
+        const k = +$('policy').value;
+        const stats = (fn, name) => {
+          const exposed = trials.filter(
+            (r) =>
+              ['pending', 'cancelled'].includes(r.scenario) && r.confirmations >= fn(+r.units / 1e6),
+          );
+          const waits = trials.filter((r) => r.scenario === 'normal').map((r) => r[name + 'Wait']);
+          return {
+            value: exposed.reduce((a, r) => a + +r.units / 1e6, 0),
+            n: exposed.length,
+            avg: waits.reduce((x, y) => x + y, 0) / waits.length,
+            max: Math.max(...waits),
+          };
+        };
+        const f = stats(() => k, 'k' + k),
+          t = stats((u) => (u <= 5 ? 1 : u <= 20 ? 2 : u <= 100 ? 4 : 5), 'tiered');
+        $('baseLabel').textContent = '固定 ' + k + ' 次';
+        $('fixedBar').value = f.value;
+        $('tierBar').value = t.value;
+        $('fixedValue').textContent = num(f.value);
+        $('tierValue').textContent = num(t.value);
+        $('policyTable').replaceChildren();
+        for (const [name, x] of [
+          ['固定 ' + k + ' 次', f],
+          ['金額分級', t],
+        ])
+          tr('policyTable', [name, x.n + ' 筆', x.avg + ' 個', x.max + ' 個']);
+        const gap = f.value - t.value;
+        $('difference').textContent =
+          (gap > 0 ? '少 ' : '多 ') + Math.abs((100 * gap) / f.value).toFixed(1) + '%';
+        $('difference').className = 'measure ' + (gap < 0 ? 'hot' : '');
+        $('explain').textContent =
+          '分級策略的暴露額比固定 ' +
+          k +
+          ' 次' +
+          (gap > 0 ? '少 ' : '多 ') +
+          num(Math.abs(gap)) +
+          ' dUSD。' +
+          (k === 3 ? '兩者平均都多等 2 個區塊。' : '兩者的平均等待時間不同。');
+      }
+      $('policy').onchange = policy;
+      policy();
+      trace();
+      show(0);
+    </script>
+  </body>
+</html>

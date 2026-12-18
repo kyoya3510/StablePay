@@ -1,0 +1,54 @@
+
+> stablepay-reconciliation-lab@2.0.0 pretest
+> npm run compile
+
+
+> stablepay-reconciliation-lab@2.0.0 compile
+> node scripts/compile.mjs
+
+Compiled MockUSD
+Compiled StablePay
+
+> stablepay-reconciliation-lab@2.0.0 test
+> node --test --test-concurrency=1 tests/*.test.mjs
+
+Using µWS fallback implementation due to UWS_USE_FALLBACK environment flag being enabled; performance may be degraded.
+
+
+✔ mock token uses six decimals and restricts minting (121.580692ms)
+✔ only shop can create invoices and only once per nonzero ID (33.819995ms)
+✔ approval alone moves no funds, then payment conserves balances (61.246215ms)
+✔ insufficient allowance reverts the state change (33.894563ms)
+✔ same order cannot be paid twice, even by a second payer (56.737457ms)
+✔ only merchant can cancel and a cancelled invoice cannot be paid (39.924904ms)
+✔ self payment is rejected even with balance and allowance (29.864793ms)
+Using µWS fallback implementation due to UWS_USE_FALLBACK environment flag being enabled; performance may be degraded.
+
+
+✔ HTTP validation rejects wrong type, origin and invalid amounts (159.203507ms)
+✔ concurrent payment submissions produce one success and one conflict (108.740791ms)
+✔ six-place payment, alternate cancellation and resync agree with balances (85.669552ms)
+Using µWS fallback implementation due to UWS_USE_FALLBACK environment flag being enabled; performance may be degraded.
+
+
+✔ same-height replacement leaves height baseline stale and repairs new ledger (162.804583ms)
+✔ shorter chain removes orphan creation without touching earlier orders (57.476304ms)
+✔ longer replacement branch changes payer and keeps paid status (64.433024ms)
+✔ cancel on new branch clears previous payer and replay is idempotent (45.397253ms)
+✔ duplicate event in a batch is counted once (31.626996ms)
+✔ mid-rebuild exception rolls back both old-branch deletion and cursor (38.49848ms)
+✔ mismatched payment amount fails the entire batch (26.651699ms)
+✔ inconsistent parent header fails before mutation (9.363148ms)
+✔ disk restart continues from previous cursor and refuses a different deployment (32.381947ms)
+✔ decimal conversion is exact, including the smallest unit (0.929564ms)
+✔ reject exponent notation, excess precision, numbers, zero and over-limit values (0.34396ms)
+✔ tier cutoffs are inclusive, with exact-unit boundary tests (0.516511ms)
+✔ a payment in the current block has one confirmation (0.141074ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2560.393761

@@ -1,0 +1,22 @@
+{
+  "runtime": "v24.24.0",
+  "os": "linux x64",
+  "ganache": "7.9.2",
+  "solc": "0.8.30",
+  "hardfork": "shanghai",
+  "chainId": 31337,
+  "token": "0x2b7094094513addb67b01e6a4cf4095dc6b078d5",
+  "payment": "0x10948cc7faf1602276a134937e1a48d1371ce4a2",
+  "accounts": {
+    "merchant": "0xcef6132804c4e562ea731fb4d3b5a83d7df9a656",
+    "Alice": "0x96d1839264f724082c4aaebe03559cb939c4ed1c",
+    "Bob": "0x095da546913899aba8d27ff3ee35a2666f450eca"
+  },
+  "anchor": {
+    "height": 4,
+    "hash": "0x8231c5b7e66ce7b1f7b72879ba194910d3587d206afe2eae79184a5ea2726081",
+    "parent": "0x2699131cb0e93dbec1a4b983d6e86be217837db6fef3f1e341db3ce5d325a3d6"
+  },
+  "sqliteMode": "in-memory for paired trials",
+  "unit": "10^-6 dUSD"
+}

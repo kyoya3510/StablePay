@@ -1,0 +1,84 @@
+{
+  "normal": {
+    "n": 24,
+    "heightMismatch": 0,
+    "canonicalMismatch": 0
+  },
+  "forks": {
+    "n": 72,
+    "heightMismatch": 72,
+    "canonicalMismatch": 0
+  },
+  "byScenario": {
+    "pending": {
+      "n": 24,
+      "heightMismatch": 24,
+      "canonicalMismatch": 0
+    },
+    "cancelled": {
+      "n": 24,
+      "heightMismatch": 24,
+      "canonicalMismatch": 0
+    },
+    "repay": {
+      "n": 24,
+      "heightMismatch": 24,
+      "canonicalMismatch": 0
+    }
+  },
+  "unpaid": {
+    "n": 48,
+    "totalUnits": "3144000000"
+  },
+  "policies": [
+    {
+      "name": "k1",
+      "cases": 48,
+      "exposedUnits": "3144000000",
+      "meanExtraBlocks": 0,
+      "maxExtraBlocks": 0
+    },
+    {
+      "name": "k2",
+      "cases": 40,
+      "exposedUnits": "2620000000",
+      "meanExtraBlocks": 1,
+      "maxExtraBlocks": 1
+    },
+    {
+      "name": "k3",
+      "cases": 32,
+      "exposedUnits": "2096000000",
+      "meanExtraBlocks": 2,
+      "maxExtraBlocks": 2
+    },
+    {
+      "name": "k4",
+      "cases": 24,
+      "exposedUnits": "1572000000",
+      "meanExtraBlocks": 3,
+      "maxExtraBlocks": 3
+    },
+    {
+      "name": "k5",
+      "cases": 16,
+      "exposedUnits": "1048000000",
+      "meanExtraBlocks": 4,
+      "maxExtraBlocks": 4
+    },
+    {
+      "name": "k6",
+      "cases": 8,
+      "exposedUnits": "524000000",
+      "meanExtraBlocks": 5,
+      "maxExtraBlocks": 5
+    },
+    {
+      "name": "tiered",
+      "cases": 32,
+      "exposedUnits": "1224000000",
+      "meanExtraBlocks": 2,
+      "maxExtraBlocks": 4
+    }
+  ]
+}

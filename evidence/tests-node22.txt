@@ -1,0 +1,155 @@
+TAP version 13
+# Using µWS fallback implementation due to UWS_USE_FALLBACK environment flag being enabled; performance may be degraded.
+# Subtest: mock token uses six decimals and restricts minting
+ok 1 - mock token uses six decimals and restricts minting
+  ---
+  duration_ms: 314.747839
+  type: 'test'
+  ...
+# Subtest: only shop can create invoices and only once per nonzero ID
+ok 2 - only shop can create invoices and only once per nonzero ID
+  ---
+  duration_ms: 83.092572
+  type: 'test'
+  ...
+# Subtest: approval alone moves no funds, then payment conserves balances
+ok 3 - approval alone moves no funds, then payment conserves balances
+  ---
+  duration_ms: 161.31241
+  type: 'test'
+  ...
+# Subtest: insufficient allowance reverts the state change
+ok 4 - insufficient allowance reverts the state change
+  ---
+  duration_ms: 77.943652
+  type: 'test'
+  ...
+# Subtest: same order cannot be paid twice, even by a second payer
+ok 5 - same order cannot be paid twice, even by a second payer
+  ---
+  duration_ms: 128.29793
+  type: 'test'
+  ...
+# Subtest: only merchant can cancel and a cancelled invoice cannot be paid
+ok 6 - only merchant can cancel and a cancelled invoice cannot be paid
+  ---
+  duration_ms: 64.316281
+  type: 'test'
+  ...
+# Subtest: self payment is rejected even with balance and allowance
+ok 7 - self payment is rejected even with balance and allowance
+  ---
+  duration_ms: 76.699695
+  type: 'test'
+  ...
+# (node:22) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Using µWS fallback implementation due to UWS_USE_FALLBACK environment flag being enabled; performance may be degraded.
+# Subtest: HTTP validation rejects wrong type, origin and invalid amounts
+ok 8 - HTTP validation rejects wrong type, origin and invalid amounts
+  ---
+  duration_ms: 447.707242
+  type: 'test'
+  ...
+# Subtest: concurrent payment submissions produce one success and one conflict
+ok 9 - concurrent payment submissions produce one success and one conflict
+  ---
+  duration_ms: 282.357869
+  type: 'test'
+  ...
+# Subtest: six-place payment, alternate cancellation and resync agree with balances
+ok 10 - six-place payment, alternate cancellation and resync agree with balances
+  ---
+  duration_ms: 315.360381
+  type: 'test'
+  ...
+# (node:33) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Using µWS fallback implementation due to UWS_USE_FALLBACK environment flag being enabled; performance may be degraded.
+# Subtest: same-height replacement leaves height baseline stale and repairs new ledger
+ok 11 - same-height replacement leaves height baseline stale and repairs new ledger
+  ---
+  duration_ms: 356.459602
+  type: 'test'
+  ...
+# Subtest: shorter chain removes orphan creation without touching earlier orders
+ok 12 - shorter chain removes orphan creation without touching earlier orders
+  ---
+  duration_ms: 94.752946
+  type: 'test'
+  ...
+# Subtest: longer replacement branch changes payer and keeps paid status
+ok 13 - longer replacement branch changes payer and keeps paid status
+  ---
+  duration_ms: 90.781063
+  type: 'test'
+  ...
+# Subtest: cancel on new branch clears previous payer and replay is idempotent
+ok 14 - cancel on new branch clears previous payer and replay is idempotent
+  ---
+  duration_ms: 58.472601
+  type: 'test'
+  ...
+# Subtest: duplicate event in a batch is counted once
+ok 15 - duplicate event in a batch is counted once
+  ---
+  duration_ms: 49.393159
+  type: 'test'
+  ...
+# Subtest: mid-rebuild exception rolls back both old-branch deletion and cursor
+ok 16 - mid-rebuild exception rolls back both old-branch deletion and cursor
+  ---
+  duration_ms: 74.497848
+  type: 'test'
+  ...
+# Subtest: mismatched payment amount fails the entire batch
+ok 17 - mismatched payment amount fails the entire batch
+  ---
+  duration_ms: 66.610768
+  type: 'test'
+  ...
+# Subtest: inconsistent parent header fails before mutation
+ok 18 - inconsistent parent header fails before mutation
+  ---
+  duration_ms: 11.764588
+  type: 'test'
+  ...
+# Subtest: disk restart continues from previous cursor and refuses a different deployment
+ok 19 - disk restart continues from previous cursor and refuses a different deployment
+  ---
+  duration_ms: 52.428172
+  type: 'test'
+  ...
+# Subtest: decimal conversion is exact, including the smallest unit
+ok 20 - decimal conversion is exact, including the smallest unit
+  ---
+  duration_ms: 0.882271
+  type: 'test'
+  ...
+# Subtest: reject exponent notation, excess precision, numbers, zero and over-limit values
+ok 21 - reject exponent notation, excess precision, numbers, zero and over-limit values
+  ---
+  duration_ms: 0.337816
+  type: 'test'
+  ...
+# Subtest: tier cutoffs are inclusive, with exact-unit boundary tests
+ok 22 - tier cutoffs are inclusive, with exact-unit boundary tests
+  ---
+  duration_ms: 1.389311
+  type: 'test'
+  ...
+# Subtest: a payment in the current block has one confirmation
+ok 23 - a payment in the current block has one confirmation
+  ---
+  duration_ms: 0.175803
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5219.339451

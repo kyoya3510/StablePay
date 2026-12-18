@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StablePay　穩定幣收款與區塊重組對帳</title>
+    <style>
+      :root {
+        --paper: #f8faf7;
+        --ink: #16323b;
+        --muted: #526970;
+        --teal: #006e60;
+        --line: #ccd9d6;
+        --hot: #af471f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        font:
+          clamp(17px, 1.55vw, 25px) / 1.58 'Segoe UI',
+          'Microsoft JhengHei',
+          'Noto Sans CJK TC',
+          sans-serif;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      body:has(.cover.on) {
+        background: #102f38;
+      }
+      button,
+      select {
+        font: inherit;
+        border: 1px solid #9fb9b4;
+        border-radius: 6px;
+        background: transparent;
+        padding: 0.35em 0.75em;
+        color: inherit;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      select {
+        background: var(--paper);
+        color: var(--ink);
+      }
+      button:hover,
+      button:focus-visible {
+        background: #d2efe5;
+        color: #103737;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: auto;
+      }
+      nav,
+      main,
+      footer,
+      #notes {
+        width: min(100%, 1480px);
+        padding-inline: 6vw;
+        margin: auto;
+      }
+      nav,
+      footer,
+      .flex,
+      .controls,
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1em;
+      }
+      nav,
+      footer {
+        font-size: clamp(14px, 1.1vw, 18px);
+        min-height: 9vh;
+      }
+      nav {
+        color: var(--muted);
+      }
+      nav b {
+        font-size: 1.35em;
+        letter-spacing: -0.04em;
+      }
+      nav b span {
+        color: var(--teal);
+      }
+      nav .flex,
+      footer .flex {
+        gap: 0.65em;
+      }
+      section {
+        min-height: 80vh;
+        display: none;
+        padding-block: 3vh;
+        flex-direction: column;
+        justify-content: center;
+      }
+      section.on {
+        display: flex;
+      }
+      section[hidden] {
+        display: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(40px, 5.3vw, 88px);
+        line-height: 1.28;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: clamp(30px, 3.2vw, 52px);
+        line-height: 1.3;
+        letter-spacing: -0.035em;
+      }
+      h3 {
+        font-size: 1.08em;
+      }
+      p {
+        margin: 0.5em 0;
+      }
+      strong,
+      .green {
+        color: var(--teal);
+      }
+      .hot {
+        color: var(--hot);
+      }
+      .cover {
+        color: white;
+      }
+      .cover p {
+        color: #c9dcda;
+        font-size: 1.18em;
+        margin-top: 1em;
+      }
+      .cover h1 span,
+      body:has(.cover.on) nav b span {
+        color: #78e0bd;
+      }
+      body:has(.cover.on) nav,
+      body:has(.cover.on) footer {
+        color: #d6edeb;
+      }
+      .cover .small {
+        color: #afd3cc;
+        margin-top: 3em;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0.55em 0 1.4em;
+        max-width: 50em;
+      }
+      #heads {
+        white-space: pre-line;
+      }
+      .small,
+      .source {
+        font-size: 0.78em;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .source {
+        font-size: clamp(13px, 1.05vw, 17px);
+        margin-top: 2em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        padding: 0.53em 0.45em;
+      }
+      th {
+        font-size: 0.88em;
+        color: var(--muted);
+        font-weight: 550;
+        border-bottom: 2px solid #648b87;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      tr.total td {
+        border-top: 2px solid #648b87;
+        font-weight: 750;
+        color: var(--teal);
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr;
+        gap: 5vw;
+        align-items: start;
+      }
+      .split > * {
+        min-width: 0;
+      }
+      .pair {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stack {
+        display: grid;
+        gap: 1.05em;
+      }
+      .step {
+        display: grid;
+        grid-template-columns: 2em 1fr;
+        gap: 0.65em;
+        align-items: baseline;
+      }
+      .step b:first-child {
+        color: var(--teal);
+        font-weight: 600;
+      }
+      .rule {
+        border-top: 1px solid var(--line);
+        padding-top: 0.65em;
+        margin-top: 0.7em;
+      }
+      .measure {
+        font-size: clamp(44px, 5.4vw, 90px);
+        font-weight: 750;
+        line-height: 1.16;
+        color: var(--teal);
+        letter-spacing: -0.04em;
+      }
+      .measure small {
+        font-size: 0.35em;
+        letter-spacing: 0;
+      }
+      .controls {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        font-size: 0.85em;
+        margin: 0 0 1.25em;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 0.55em;
+      }
+      #trace td {
+        padding: 0.42em 0.35em;
+      }
+      .compact {
+        font-size: 0.92em;
+      }
+      #trace td:first-child {
+        padding-left: 0;
+      }
+      #caseInfo {
+        margin-top: 0.6em;
+      }
+      #caseInfo summary {
+        cursor: pointer;
+      }
+      code {
+        font:
+          0.87em/1.4 Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      #notes {
+        background: #e7f1ec;
+        padding-block: 1.2em;
+        color: var(--ink);
+        font-size: 18px;
+        border-radius: 8px;
+      }
+      #notes[hidden] {
+        display: none;
+      }
+      #notes a {
+        color: var(--teal);
+      }
+      #notes p {
+        margin: 0 0 0.6em;
+      }
+      #next {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #fff;
+      }
+      body:has(.cover.on) #next {
+        background: #79dfbe;
+        color: #102f38;
+      }
+      .bar {
+        gap: 0.65em;
+        display: grid;
+        grid-template-columns: 5.5em 1fr 4em;
+        font-size: 0.88em;
+        margin: 0.6em 0;
+      }
+      .bar b {
+        text-align: right;
+      }
+      meter {
+        width: 100%;
+        height: 1.6em;
+        appearance: none;
+        background: transparent;
+        border: none;
+      }
+      meter::-webkit-meter-bar {
+        background: #dce7e4;
+        border: none;
+        border-radius: 0;
+        height: 0.8em;
+      }
+      meter::-webkit-meter-optimum-value {
+        background: #007664;
+        border-radius: 0;
+      }
+      meter.base::-webkit-meter-optimum-value {
+        background: #6e858b;
+      }
+      #pos {
+        min-width: 3.5em;
+        text-align: center;
+      }
+      #cue {
+        max-width: 34em;
+      }
+      .chapter {
+        font-size: 1.06em;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        margin-bottom: 1.5em;
+        color: #bbd9d9;
+      }
+      @media screen and (max-width: 880px) {
+        nav,
+        main,
+        footer,
+        #notes {
+          padding-inline: 5vw;
+        }
+        .split {
+          grid-template-columns: 1fr;
+          gap: 1em;
+        }
+        .controls {
+          gap: 0.55em;
+        }
+        .headline {
+          font-size: 28px;
+        }
+        nav,
+        footer {
+          min-height: 70px;
+        }
+        section {
+          min-height: calc(100svh - 140px);
+        }
+        #cue {
+          display: none;
+        }
+        footer {
+          justify-content: center;
+        }
+        .cover p {
+          font-size: 1em;
+        }
+        .cover h1 {
+          font-size: clamp(33px, 7.5vw, 54px);
+        }
+        .sub {
+          margin-bottom: 1em;
+        }
+        table {
+          font-size: 0.92em;
+        }
+        td,
+        th {
+          padding: 0.4em 0.15em;
+        }
+        .controls select {
+          padding: 0.3em;
+        }
+        .compact {
+          font-size: 0.85em;
+        }
+        #trace {
+          font-size: 0.86em;
+        }
+        nav .flex {
+          gap: 0.35em;
+        }
+        nav button {
+          padding: 0.3em 0.6em;
+        }
+        .cover .small {
+          margin-top: 2em;
+        }
+      }
+      @media screen and (max-width: 500px) {
+        nav .mode {
+          display: none;
+        }
+        footer .flex {
+          gap: 0.4em;
+        }
+        h2 {
+          font-size: 27px;
+        }
+        .small {
+          font-size: 14px;
+        }
+        .source {
+          margin-top: 1.2em;
+        }
+        #trace {
+          font-size: 0.79em;
+        }
+        select {
+          padding: 0.4em;
+        }
+        #pos {
+          min-width: 3em;
+        }
+        .controls {
+          font-size: 15px;
+        }
+        .step {
+          grid-template-columns: 1.5em 1fr;
+        }
+        .sub {
+          font-size: 16px;
+        }
+      }
+      @page {
+        size: 13.33333in 7.5in;
+        margin: 0;
+      }
+      @media print {
+        body,
+        body:has(.cover.on) {
+          background: white;
+          font-size: 21px;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        nav,
+        footer,
+        #notes {
+          display: none !important;
+        }
+        main {
+          padding: 0;
+          width: 100%;
+        }
+        section,
+        section[hidden] {
+          display: flex !important;
+          min-height: 0;
+          height: 7.5in;
+          padding: 4.5% 6%;
+          break-after: page;
+        }
+        section:last-child {
+          break-after: auto;
+        }
+        .cover {
+          background: #102f38;
+        }
+        h1 {
+          font-size: 64px;
+        }
+        h2 {
+          font-size: 42px;
+        }
+        .source {
+          font-size: 15px;
+        }
+        .controls select {
+          appearance: none;
+          border: 0;
+          font-weight: 650;
+        }
+        details {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <b>Stable<span>Pay</span></b>
+      <div class="flex">
+        <span class="mode">本機實驗資料回放</span><button id="toggle">資料來源</button
+        ><button id="screen">全螢幕</button>
+      </div>
+    </nav>
+    <main>
+      <section class="on cover">
+        <div class="chapter">資訊工程專題研究</div>
+        <h1>穩定幣收款系統的<br /><span>區塊重組與自動對帳</span></h1>
+        <p>商家看到付款後，該等多久才能出貨？</p>
+        <div class="small">
+          StablePay 2.0　／　2026 年 12 月<br />本機 Ethereum 虛擬機實驗，使用無兌付功能的模擬代幣
+          dUSD
+        </div>
+      </section>
+      <section>
+        <h2>一張訂單有兩個不同的判斷</h2>
+        <p class="sub">當 Alice 支付 25.50 dUSD，商家要核對款項，也要決定何時交貨</p>
+        <div class="split">
+          <table>
+            <thead>
+              <tr>
+                <th>流程</th>
+                <th>商家餘額</th>
+                <th>訂單顯示</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>商家開單</td>
+                <td>0.00</td>
+                <td>待付款</td>
+              </tr>
+              <tr>
+                <td>Alice 授權額度</td>
+                <td>0.00</td>
+                <td>待付款</td>
+              </tr>
+              <tr>
+                <td>合約完成轉帳</td>
+                <td>25.50</td>
+                <td>已付款，確認 1/3</td>
+              </tr>
+              <tr>
+                <td>再增加兩個區塊</td>
+                <td>25.50</td>
+                <td class="green">達到出貨門檻</td>
+              </tr>
+            </tbody>
+          </table>
+          <div>
+            <h3>核對款項</h3>
+            <p>合約記錄付款人和金額。後端讀取事件，在 SQLite 更新訂單。</p>
+            <h3 class="rule">出貨判斷</h3>
+            <p>假設商家要求 3 次確認。含付款的區塊算第 1 次，還要再等 2 個區塊。</p>
+          </div>
+        </div>
+        <div class="source">
+          依據 ERC-20 授權與轉帳規格及本機操作流程。確認次數是本研究自訂的門檻。
+        </div>
+      </section>
+      <section>
+        <h2>區塊高度一樣，付款還在嗎？</h2>
+        <p class="sub">對照鏈上合約與兩種對帳方法。每次替換後，鏈高都維持不變</p>
+        <div class="controls">
+          <label
+            >新分支<select id="variant">
+              <option value="pending">付款消失</option>
+              <option value="cancelled">商家取消</option>
+              <option value="repay">Bob 改付</option>
+            </select></label
+          >
+          <label
+            >金額<select id="amount">
+              <option>2</option>
+              <option>10</option>
+              <option>50</option>
+              <option selected>200</option>
+            </select>
+            dUSD</label
+          >
+          <label
+            >替換深度<select id="depth">
+              <option>1</option>
+              <option>2</option>
+              <option selected>3</option>
+              <option>4</option>
+              <option>5</option>
+              <option>6</option>
+            </select>
+            個區塊</label
+          >
+        </div>
+        <div class="split">
+          <div>
+            <table class="compact" id="trace">
+              <thead>
+                <tr>
+                  <th>資料來源</th>
+                  <th>付款狀態</th>
+                  <th>付款人</th>
+                </tr>
+              </thead>
+              <tbody id="traceBody"></tbody>
+            </table>
+            <details id="caseInfo" class="small">
+              <summary>檢視完整區塊雜湊和交易證據</summary>
+              <div id="proof"></div>
+            </details>
+          </div>
+          <div>
+            <h3 id="evidence"></h3>
+            <p id="heads" class="small"></p>
+            <p id="result" class="rule"></p>
+          </div>
+        </div>
+        <div class="source">本頁取自 72 組區塊替換實驗，使用已保存的本機交易紀錄。</div>
+      </section>
+      <section>
+        <h2>後端如何把帳本修回來？</h2>
+        <p class="sub">以第 45 組實驗為例，兩條鏈的第 10 個區塊有不同雜湊，最後相同的區塊是第 7 個</p>
+        <div class="split">
+          <div class="stack">
+            <div class="step">
+              <b>01</b>
+              <div>
+                <h3>比對雜湊，找出共同祖先</h3>
+                從第 10 個區塊向前比對。第 8 到 10 個區塊都已改變。
+              </div>
+            </div>
+            <div class="step">
+              <b>02</b>
+              <div>
+                <h3>取代分歧的紀錄</h3>
+                保留最早的開單事件，撤下舊付款，讀入新分支上的區塊與事件。
+              </div>
+            </div>
+            <div class="step">
+              <b>03</b>
+              <div>
+                <h3>重算受影響的訂單</h3>
+                這筆訂單只剩開單事件，因此回到待付款。其他訂單照舊。
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3>中途出錯怎麼辦？</h3>
+            <p>區塊、事件、訂單和修復紀錄共用一筆 SQLite 交易。</p>
+            <p class="rule">若重建時發生例外，系統保留原本的一致版本，下次同步再試。</p>
+          </div>
+        </div>
+        <div class="source">
+          演算法依據區塊父雜湊與事件順序。測試包含中途拋出例外、重複事件與重開資料庫。
+        </div>
+      </section>
+      <section>
+        <h2>72 次替換後，重建帳本都與合約一致</h2>
+        <p class="sub">每種替換情境測試 4 種金額和 6 種深度。五項核對欄位中有一項不同即判為不一致</p>
+        <div class="split">
+          <table>
+            <thead>
+              <tr>
+                <th>情境</th>
+                <th>組數</th>
+                <th>只看高度<br />不一致</th>
+                <th>雜湊重建<br />不一致</th>
+              </tr>
+            </thead>
+            <tbody id="counts"></tbody>
+          </table>
+          <div>
+            <h3>為什麼要看付款人？</h3>
+            <p>Bob 改付的 24 組中，金額及付款狀態都沒變。只查餘額會漏掉原先仍記成 Alice 的錯帳。</p>
+            <p class="rule small">
+              實驗刻意讓付款區塊消失或改變。這些比例不能用來估計公鏈發生重組的機率。
+            </p>
+          </div>
+        </div>
+        <div class="source">
+          資料來自 96 組本機 EVM 實驗。核對欄位包含訂單 ID、商家、金額、狀態及付款人。
+        </div>
+      </section>
+      <section>
+        <h2>每次從頭掃描，會多做多少工作？</h2>
+        <p class="sub">新分支只替換一個付款區塊。兩種正確方法在 30 次比較中得到相同的訂單清單</p>
+        <div class="split">
+          <div>
+            <h3>每次同步的事件查詢次數</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>歷史訂單</th>
+                  <th>整段重掃</th>
+                  <th>局部重建</th>
+                </tr>
+              </thead>
+              <tbody id="sizes"></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="measure">203 <small>次對 1 次</small></div>
+            <p>有 200 筆歷史訂單時，整段重掃會查詢 203 個區塊。局部重建只需查詢新分支的 1 個區塊。</p>
+            <p class="small">局部重建另讀取 5 次區塊標頭。此處只比較事件查詢。</p>
+          </div>
+        </div>
+        <div class="source">每種歷史長度重複 10 次。整段重掃採逐區塊查詢，沒有使用範圍批次查詢。</div>
+      </section>
+      <section>
+        <h2>不同出貨門檻會放行哪些訂單？</h2>
+        <p class="sub">48 組付款消失或取消的案例中，統計替換前已達門檻的訂單總額</p>
+        <div class="controls">
+          <label
+            >比較基準<select id="policy">
+              <option value="1">固定 1 次確認</option>
+              <option value="2">固定 2 次確認</option>
+              <option value="3" selected>固定 3 次確認</option>
+              <option value="4">固定 4 次確認</option>
+              <option value="5">固定 5 次確認</option>
+              <option value="6">固定 6 次確認</option>
+            </select></label
+          >
+        </div>
+        <div class="split">
+          <div>
+            <h3>提早放行的訂單總額（dUSD）</h3>
+            <div class="bar">
+              <span id="baseLabel"></span><meter class="base" id="fixedBar" min="0" max="3144"></meter
+              ><b id="fixedValue"></b>
+            </div>
+            <div class="bar">
+              <span>金額分級</span><meter id="tierBar" min="0" max="3144"></meter
+              ><b id="tierValue"></b>
+            </div>
+            <table class="compact">
+              <thead>
+                <tr>
+                  <th>策略</th>
+                  <th>提早放行</th>
+                  <th>平均多等</th>
+                  <th>最長多等</th>
+                </tr>
+              </thead>
+              <tbody id="policyTable"></tbody>
+            </table>
+          </div>
+          <div>
+            <div class="measure" id="difference"></div>
+            <p id="explain"></p>
+            <div class="small">
+              分級策略按 ≤5、≤20、≤100、&gt;100 dUSD 四個區間，依序要求 1、2、4、5 次確認。
+            </div>
+          </div>
+        </div>
+        <div class="source">
+          等待時間取自 24
+          組正常付款，以區塊計。訂單總額代表假設立即出貨時的暴露額，沒有實際交貨或損失。
+        </div>
+      </section>
+      <section>
+        <h2>更正帳本，仍無法追回已交付的商品</h2>
+        <p class="sub">在本組受控實驗中，對帳正確性與提早出貨的風險需要分開衡量</p>
+        <div class="split pair">
+          <div>
+            <h3>本次驗證到的結果</h3>
+            <p>對帳程式透過區塊雜湊辨認同高度替換，重新計算相關訂單，並與逐筆查詢合約的結果核對。</p>
+            <p>
+              固定 3 次和分級策略都提早放行 32 筆。分級讓較大訂單多等，將暴露額從 2,096 降至 1,224
+              dUSD。
+            </p>
+          </div>
+          <div>
+            <h3>需要更多資料才能回答的問題</h3>
+            <p>
+              若所有訂單都超過 100 dUSD，分級將多等 4 個區塊，固定 3 次只多等 2
+              個。兩者的平均等待就不再相同。
+            </p>
+            <p>後續可以使用真實訂單分布，並將鏈的最終性訊號一起納入決策。</p>
+          </div>
+        </div>
+        <div class="source">
+          模擬代幣 dUSD 沒有美元儲備或兌付功能。固定確認次數無法提供 Ethereum 共識層最終性的保證。
+        </div>
+      </section>
+    </main>
+    <aside id="notes" hidden></aside>
+    <footer>
+      <div id="cue">可用鍵盤左右鍵換頁</div>
+      <div class="flex">
+        <button id="back">上一頁</button><span id="pos"></span><button id="next">下一頁</button>
+      </div>
+    </footer>
+    <script id="data" type="application/json">
+      {"trials":[{"trial":1,"scenario":"normal","units":"500000","confirmations":6,"invoiceId":"0xa151ea586bfa3c20c7bf3a69803305c33c5bfd4a8662df7e60ef2d5bdb98d511","oldTip":13,"newTip":13,"oldHash":"0x322ce27339a43f3cefec3d07ed7ea1b3b516aac54467054174cb72b305a04af8","newHash":"0x322ce27339a43f3cefec3d07ed7ea1b3b516aac54467054174cb72b305a04af8","aliceTx":"0x6b51b9d35daa1dccd5094455ea9343f7b19f553f3f28112cba7b440ca7346e90","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"500000","balanceAfter":"500000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1643,"hashSyncMs":0.4124,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":0},{"trial":2,"scenario":"normal","units":"1000000","confirmations":6,"invoiceId":"0xbee93c786941236846e0ccb767390de355d6e75a367e29f56262cf655d70f703","oldTip":13,"newTip":13,"oldHash":"0x5ae29c6cf1545f3b14506551ba7abeceb3ee7b725d0a3997535eff521f0165c3","newHash":"0x5ae29c6cf1545f3b14506551ba7abeceb3ee7b725d0a3997535eff521f0165c3","aliceTx":"0xeb56676d8d2b09c0a76f7248394d71990dfdac2faf00a5c40aa6194a70bda465","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"1000000","balanceAfter":"1000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.114,"hashSyncMs":0.4681,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":0},{"trial":3,"scenario":"normal","units":"2000000","confirmations":6,"invoiceId":"0xbc19eab3dd5869332515dcb074bdf86d0095f0b2d3dbf5b181f56cd3e6dc2713","oldTip":13,"newTip":13,"oldHash":"0xffd298b446216b88a70e8616dde795889f1fd3f0b5ee8659c2a247c59b3f459a","newHash":"0xffd298b446216b88a70e8616dde795889f1fd3f0b5ee8659c2a247c59b3f459a","aliceTx":"0x4d7ffbdd67ccc82b7f633faf95a36220db4f09f1604c34341b6e04e2d2ae1229","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"2000000","balanceAfter":"2000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90981,"approveGas":46352,"paymentGas":70181,"heightSyncMs":0.0643,"hashSyncMs":0.3549,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":0},{"trial":4,"scenario":"normal","units":"3000000","confirmations":6,"invoiceId":"0xb9700ccab9e32123ab68437c373317849b95a36f5161a17de7cf26c798e4125f","oldTip":13,"newTip":13,"oldHash":"0x47a0f4116cec9ef47e3a14a431a21bd0a60199ad56e179536895a1cb9396274c","newHash":"0x47a0f4116cec9ef47e3a14a431a21bd0a60199ad56e179536895a1cb9396274c","aliceTx":"0x64d864ade652790264f436fd30142b5ee8a88cd57ea2e51bf96bc4d00ee41370","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"3000000","balanceAfter":"3000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1805,"hashSyncMs":0.2155,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":0},{"trial":5,"scenario":"normal","units":"4000000","confirmations":6,"invoiceId":"0x5885ab20d780f4659aeb4e31e865ea419ab1e6f622fec55704ea175e46ba135e","oldTip":13,"newTip":13,"oldHash":"0x27f3a3941b8d9fe88b59fb46d894204b64097fdf43599afdf2e715a0621209fc","newHash":"0x27f3a3941b8d9fe88b59fb46d894204b64097fdf43599afdf2e715a0621209fc","aliceTx":"0x2610224f5ff4b893c356b2f1aa2eff19e839a18c7b711d1d25a1a501557dc55f","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"4000000","balanceAfter":"4000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90981,"approveGas":46340,"paymentGas":70193,"heightSyncMs":0.128,"hashSyncMs":0.566,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":0},{"trial":6,"scenario":"normal","units":"5000000","confirmations":6,"invoiceId":"0xb6f170c6a8c6e1c47e8ca5d16bb83d57f1edc9c7e47e3efea079412aac6ca28f","oldTip":13,"newTip":13,"oldHash":"0xe42e97559aa8d32721610847687351fe7459ed9d46181bd9c52807e04a19e731","newHash":"0xe42e97559aa8d32721610847687351fe7459ed9d46181bd9c52807e04a19e731","aliceTx":"0xe8d25cf6fe70a1f74c7b105ecea5ad67b9680c9732478a969e49d79f8887cb76","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"5000000","balanceAfter":"5000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0878,"hashSyncMs":0.2645,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":0},{"trial":7,"scenario":"normal","units":"6000000","confirmations":6,"invoiceId":"0xd629e96e06706130cb9f083edc80c4fc1b23ab8eee9145b90ef5a72e31ad3744","oldTip":13,"newTip":13,"oldHash":"0x8dd5286e891dff504a3293af1e437f3e0ed71b86a71eeee80975cc4df1f0941e","newHash":"0x8dd5286e891dff504a3293af1e437f3e0ed71b86a71eeee80975cc4df1f0941e","aliceTx":"0xc0dbff39a41aeb59a3b91f3e3564b232c8ae6904ce8953017c795b8ea42cdf2a","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"6000000","balanceAfter":"6000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0953,"hashSyncMs":0.3622,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":1},{"trial":8,"scenario":"normal","units":"7000000","confirmations":6,"invoiceId":"0x6855d5b940c9627f025ad80e69dc548a50ab96431b3d5974649dcea4b0af4740","oldTip":13,"newTip":13,"oldHash":"0x9af17965340489ccfa66e031e4712cd3b554ad879cea4fd6c900a04cf659e0cf","newHash":"0x9af17965340489ccfa66e031e4712cd3b554ad879cea4fd6c900a04cf659e0cf","aliceTx":"0xed49c5b751928a6d9cef4fe841f3de3d56f85212e4e6c6f6d9b95c088a930f8f","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"7000000","balanceAfter":"7000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.062,"hashSyncMs":0.2207,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":1},{"trial":9,"scenario":"normal","units":"8000000","confirmations":6,"invoiceId":"0x00235da6776a276973af5c51d4cdb6e7419701ac15b1954a962adaf382ac9699","oldTip":13,"newTip":13,"oldHash":"0x1b7a51b5c921725e731c3e2c4d7962f6a5a682e94d52541020bd2820c611a5b2","newHash":"0x1b7a51b5c921725e731c3e2c4d7962f6a5a682e94d52541020bd2820c611a5b2","aliceTx":"0x94eca0dfa984702ed5f922c30412e875ee46087567c73d8125c60e4c00b3e2e8","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"8000000","balanceAfter":"8000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90969,"approveGas":46340,"paymentGas":70181,"heightSyncMs":0.0764,"hashSyncMs":0.467,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":1},{"trial":10,"scenario":"normal","units":"9000000","confirmations":6,"invoiceId":"0xfa2cf105aefbb1c41f20c6b26afb576cbd1790bf2646d948dd64c9222f388fe7","oldTip":13,"newTip":13,"oldHash":"0xab3766ef1b1c163bb590f5356fc1d0c455f881109562520d9e85fb1a455c6d6a","newHash":"0xab3766ef1b1c163bb590f5356fc1d0c455f881109562520d9e85fb1a455c6d6a","aliceTx":"0x565e683d78e6b1fd6287b528ed06435be63da8a2d0f9dda488da56d16825935a","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"9000000","balanceAfter":"9000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0598,"hashSyncMs":0.262,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":1},{"trial":11,"scenario":"normal","units":"10000000","confirmations":6,"invoiceId":"0x66ecb559e5c17923995b3c37b4652ade52ef40b80c38d4e74adcf9edb17864b4","oldTip":13,"newTip":13,"oldHash":"0x85af9b4729dded2faf80f1db7c2d552f314ab95544505b6d3dab8dda976daf20","newHash":"0x85af9b4729dded2faf80f1db7c2d552f314ab95544505b6d3dab8dda976daf20","aliceTx":"0x9093c4297bd3e25ab2c68274273b40f2a1eb527e3fdd160908321f1a6479d0b2","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"10000000","balanceAfter":"10000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0612,"hashSyncMs":0.2366,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":1},{"trial":12,"scenario":"normal","units":"15000000","confirmations":6,"invoiceId":"0x4a2b3aff62e6877246c8ca0b6bab4324e262d7b20dd2b3bacc1fc87effdecd86","oldTip":13,"newTip":13,"oldHash":"0xb6ee62ed966209544d5c60c69848fc023fe2eef88a0fe2b19d4ad2be3e009660","newHash":"0xb6ee62ed966209544d5c60c69848fc023fe2eef88a0fe2b19d4ad2be3e009660","aliceTx":"0xda20e986e2804e44ec704e71353afe65b02a3552b45d9aa06283b098e33703de","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"15000000","balanceAfter":"15000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1437,"hashSyncMs":0.2695,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":1},{"trial":13,"scenario":"normal","units":"21000000","confirmations":6,"invoiceId":"0xce9b40bddb1a3dac2b715ce3503eb791dd5ecbf03a1144cc4158e76cc00773a6","oldTip":13,"newTip":13,"oldHash":"0x133b312681efa320021dc7396e3adecd69677d67c8b8200fb02087a183d9d25e","newHash":"0x133b312681efa320021dc7396e3adecd69677d67c8b8200fb02087a183d9d25e","aliceTx":"0x11d831eff803bbbdaa95a968c5f0fbc09828e3636cd122776ada9c9594901fdd","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"21000000","balanceAfter":"21000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0804,"hashSyncMs":0.2505,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":3},{"trial":14,"scenario":"normal","units":"25000000","confirmations":6,"invoiceId":"0xe8e9b280fdb7ad5463cc18f532c7893d053ff3c49b4ea7e95da6199c71b8a546","oldTip":13,"newTip":13,"oldHash":"0x36c66bf4db138bbba45ec1f93664c9f165b060c409448ceababc4d7dae4b20e7","newHash":"0x36c66bf4db138bbba45ec1f93664c9f165b060c409448ceababc4d7dae4b20e7","aliceTx":"0x3c860717689647a650fea19bbb50c1077bd6c988945c4e7a6401a75a4a5eec3b","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"25000000","balanceAfter":"25000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0775,"hashSyncMs":0.2602,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":3},{"trial":15,"scenario":"normal","units":"30000000","confirmations":6,"invoiceId":"0x81d6cc9d24592c82e71d3abdda4227a592481cf1e57f7152b1ddd81224a82193","oldTip":13,"newTip":13,"oldHash":"0x1a0e5e1801b50b5c4bcf2e3ec5a0417e48cf9dc95e23f040c439480cb1a09ff1","newHash":"0x1a0e5e1801b50b5c4bcf2e3ec5a0417e48cf9dc95e23f040c439480cb1a09ff1","aliceTx":"0x39d085247790463b1ed499dad599aa26e7e612ff0c695fd963977bc50716f597","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"30000000","balanceAfter":"30000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.055,"hashSyncMs":0.2863,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":3},{"trial":16,"scenario":"normal","units":"40000000","confirmations":6,"invoiceId":"0x79db1a06c332ac295359838b3048dd0a4afd123c9e14e9bde4461bb4847d52d0","oldTip":13,"newTip":13,"oldHash":"0x50819938e4cd34a2ef8e815e7e63b122a906b27c0e9d73eca76f71d72786cf9b","newHash":"0x50819938e4cd34a2ef8e815e7e63b122a906b27c0e9d73eca76f71d72786cf9b","aliceTx":"0x4c20dd6ec232ca01ccf87a4c1268c093ea32bd2f7fe13c5d241e0ec0a3345703","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"40000000","balanceAfter":"40000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.4441,"hashSyncMs":0.4877,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":3},{"trial":17,"scenario":"normal","units":"50000000","confirmations":6,"invoiceId":"0x7836d0ab14414d423da2a405b7779730796b3384736fa89486c30002e9ec0981","oldTip":13,"newTip":13,"oldHash":"0x77febf2598e2cb2965dd7c43622000a8299a91a93daded62c188ff0226fa4da6","newHash":"0x77febf2598e2cb2965dd7c43622000a8299a91a93daded62c188ff0226fa4da6","aliceTx":"0x20bc679f8f532bee35a07771bc876ac11829cd351e4d753bcd9e3183d085e0c1","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"50000000","balanceAfter":"50000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46364,"paymentGas":70181,"heightSyncMs":0.091,"hashSyncMs":0.3877,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":3},{"trial":18,"scenario":"normal","units":"80000000","confirmations":6,"invoiceId":"0x317e88697ebd87350f29cff0de4d5cfb0260a04e49430872684e5e1984ea269c","oldTip":13,"newTip":13,"oldHash":"0xbccd9a5ee0ef953bbe9a0e65d1539bcfeaf0cc55ac1e27b4924ab4fb466554bb","newHash":"0xbccd9a5ee0ef953bbe9a0e65d1539bcfeaf0cc55ac1e27b4924ab4fb466554bb","aliceTx":"0x9ff0de42fb3914ef01739c939933fe92ec700c689602b2f36fec2dc770da5595","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"80000000","balanceAfter":"80000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1225,"hashSyncMs":0.7947,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":3},{"trial":19,"scenario":"normal","units":"101000000","confirmations":6,"invoiceId":"0xb77096acd73c8ab2a9e42cbc57cfc3e16e2e9ebdf226be6817a20aa9df14683e","oldTip":13,"newTip":13,"oldHash":"0x6c6f8ff84c7ffb4d60325e29ade84bfd17bd8bf136ee1897d04aa7f2bbd90586","newHash":"0x6c6f8ff84c7ffb4d60325e29ade84bfd17bd8bf136ee1897d04aa7f2bbd90586","aliceTx":"0x9424c72fd79fc4f648cf1d3b44dc8dbf1aa9f3a2eebcf3848b0dd1a0e95e939d","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"101000000","balanceAfter":"101000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.1414,"hashSyncMs":0.3071,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":4},{"trial":20,"scenario":"normal","units":"120000000","confirmations":6,"invoiceId":"0xe28638bf61a80353ccd734d220c44d9facad29ae6e5ee2310cc20e1ee9678470","oldTip":13,"newTip":13,"oldHash":"0xd78dcbb65525331ce07547b11bd39b12008a9a479bf73403ba0ee3920fdba2c0","newHash":"0xd78dcbb65525331ce07547b11bd39b12008a9a479bf73403ba0ee3920fdba2c0","aliceTx":"0x7316a9d9808cd489e937512ae0d74e338ab593d7c44859ab6d2e2fac607faa10","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"120000000","balanceAfter":"120000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1126,"hashSyncMs":0.3089,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":4},{"trial":21,"scenario":"normal","units":"150000000","confirmations":6,"invoiceId":"0x9e6067c518913c2cbf483ff71636574b3e43691b81e1afe0b5b3e6462eb3d582","oldTip":13,"newTip":13,"oldHash":"0x404de511d1fd249e743abaac8c251c40d70bbbcc7260472771ffd3cbc41a3b5c","newHash":"0x404de511d1fd249e743abaac8c251c40d70bbbcc7260472771ffd3cbc41a3b5c","aliceTx":"0x7499b0764de2d3944747fcaab79db46fe92dc3bc0f3fa988f459d698554a21ec","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"150000000","balanceAfter":"150000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0869,"hashSyncMs":0.3395,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":4},{"trial":22,"scenario":"normal","units":"175000000","confirmations":6,"invoiceId":"0x6d11646744318ee1fdef95082a45a3060edce818a2f2a241cbc41b7830a5c863","oldTip":13,"newTip":13,"oldHash":"0xf3a71a905d766c6daaa45c7975561b29a63a3fc4d7efaf2eddaed84b9e8fd2a6","newHash":"0xf3a71a905d766c6daaa45c7975561b29a63a3fc4d7efaf2eddaed84b9e8fd2a6","aliceTx":"0xd1895dba7e5ebf1cfc1cccc1b86ccc6044c021375826f14ec790d9a4ffe5da83","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"175000000","balanceAfter":"175000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0762,"hashSyncMs":0.2269,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":4},{"trial":23,"scenario":"normal","units":"200000000","confirmations":6,"invoiceId":"0xb37a9f45dd710aa5d836baaf223eebcb6209b849411211f6f356b7fee424af82","oldTip":13,"newTip":13,"oldHash":"0x051c68ebc5a1ad7939444bc799c3b95764cf5610290e0e39854cbd35d81693cb","newHash":"0x051c68ebc5a1ad7939444bc799c3b95764cf5610290e0e39854cbd35d81693cb","aliceTx":"0xc29fa3869a5deef0cbad9eee9e2f9a55262841d029c33870db3d76599909f2a3","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"200000000","balanceAfter":"200000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0636,"hashSyncMs":0.2769,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":4},{"trial":24,"scenario":"normal","units":"220000000","confirmations":6,"invoiceId":"0x0d448e02fb2bf29cb2403def42a2300a51b099a4f1950b22a0a29ba19a66b7b4","oldTip":13,"newTip":13,"oldHash":"0x938b5fefa2db06a60da5853625162e2a06ffd1ee9f870de882b9c9905eb99b6c","newHash":"0x938b5fefa2db06a60da5853625162e2a06ffd1ee9f870de882b9c9905eb99b6c","aliceTx":"0x97dbe7a396d6f0d0e2840d20c3356b7318cf6d840a938592b5fcc33f6bf6b52d","common":13,"removedEvents":0,"affectedOrders":0,"balanceBefore":"220000000","balanceAfter":"220000000","truthStatus":"paid","truthPayer":"Alice","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Alice","baselineWrong":0,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.6018,"hashSyncMs":0.4778,"k1Wait":0,"k2Wait":1,"k3Wait":2,"k4Wait":3,"k5Wait":4,"k6Wait":5,"tieredWait":4},{"trial":25,"scenario":"pending","units":"2000000","confirmations":1,"invoiceId":"0xd413e0ea96dc5df95cc3f7bff92076776c55c75af2922acf39342745b2f6ae50","oldTip":8,"newTip":8,"oldHash":"0x2e47edbb59f1bf11a23f8ef4f5f627120d707413a71c5b4234e0687046521e6f","newHash":"0x4aaf83f097432684f1f5a00d5f111bc7fbd229b321b879bfe6902e478bdc4de4","aliceTx":"0x6a4940563bf670bc5b0c186bc73e0f332b0a533e4f85cc7a94e470c61d6b62cd","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.075,"hashSyncMs":1.0645,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":26,"scenario":"pending","units":"2000000","confirmations":2,"invoiceId":"0x7746c4ac90d223f88461c0de082ac0df265197dfa5fc79029d74316a4c3a40b1","oldTip":9,"newTip":9,"oldHash":"0x62047faaa9337ed28b5e269e84801e614e889d7af959a8449aec5564a1fa8025","newHash":"0x6ab875f5e88a291cba111bbaa5eef6af10dec1ccec9e7857bb23fe6be4e13765","aliceTx":"0xbb0eacf2e99c08702b54d26575701c0d480923a269ca8cdac1476f6fbeedaaeb","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0651,"hashSyncMs":1.8817,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":27,"scenario":"pending","units":"2000000","confirmations":3,"invoiceId":"0xcc816db913a1d3c8a01bf4f36ab23672e984fb6aebeb26b4513ff87a28cd1b4e","oldTip":10,"newTip":10,"oldHash":"0x11fdea50e2b53a761be67989ff35cca5db9549009fdb9283ba45c931d0218da7","newHash":"0xa7fb6a173bc8440d88ac7613d9111fe344db1e4f9b414cd7b66ea6e2b283d95c","aliceTx":"0xd617354527b788f94f78c138bc131fad2935a4768729c758645b0a2109489dd7","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0593,"hashSyncMs":1.3092,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":28,"scenario":"pending","units":"2000000","confirmations":4,"invoiceId":"0x79272f1b3432a8eca278436ea2025d7b6ec779d9a2eaa686318cf28a2ca6895b","oldTip":11,"newTip":11,"oldHash":"0xc9c2cc3d0d3e913f1bba457c95283b0d22d65fbd6254b1a651b245f9e09b165b","newHash":"0x65ef33f38561954d2f12503fc568844b4ff460e8916228286ab0703defd08687","aliceTx":"0x93de0eaa06dd1a5867bf66ee7b4a157f9e296a9af54223b256472369f33517a2","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0596,"hashSyncMs":1.6696,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":29,"scenario":"pending","units":"2000000","confirmations":5,"invoiceId":"0x66192c199beda1dc7fcd092250b14269f1c846fcbbf8407fb7f8c195367a81c8","oldTip":12,"newTip":12,"oldHash":"0x9026cf3bb327fcf2b7e42c7c5349a42b0ffe0a3b59ae95d8cbb807133a7bade0","newHash":"0xce302acf1e60827c617b76b4d542fcb823802b7d0979129c965a4759e6283401","aliceTx":"0x7c436b939545af37ce1f7e5ceb375ee36bd8bbbfc31739f22df2cbfc925ccf0f","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0635,"hashSyncMs":2.3399,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":30,"scenario":"pending","units":"2000000","confirmations":6,"invoiceId":"0x92139af6098d46c12fb6b663e50133840d3323fd32cf70eba41cc89401898641","oldTip":13,"newTip":13,"oldHash":"0x2a4dcd8b8ee44425e95da80aa35c804c22fe7b0d35d07360ddcab4b4e9e9937f","newHash":"0x0a14f3a085897859796074274327a4634af6440f938d326bdd5784c4b5852428","aliceTx":"0x25a33025c616cfd8a86d5010c56a47706ee8c2f5700951a8ee9749586f117c33","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0655,"hashSyncMs":2.2368,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":31,"scenario":"pending","units":"10000000","confirmations":1,"invoiceId":"0x27479df2c135d55294f88c097f7a4befdf5f6f9c7082b253d2150b46f834e4f6","oldTip":8,"newTip":8,"oldHash":"0xf351e65ed1f25072a28e1b28f46ee806e1648065f24a31b246c092ccc5e137de","newHash":"0x34de9c38b672b204de070bae89da23ac990f573220d10db84e538723e21d683a","aliceTx":"0xfb99617b52d65fc76b89cebd86eccc41174c93f02e1f7ec29f72c2820f411049","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0556,"hashSyncMs":0.7242,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":32,"scenario":"pending","units":"10000000","confirmations":2,"invoiceId":"0x5aec90b62ebcee64e27ce4a977ed3a3f705b225ad74fa94f97e6c20f9a79f746","oldTip":9,"newTip":9,"oldHash":"0x657ba2992f42dc72cd2a41319884cd48ad03af99f298f936a637035bd8a5f8d5","newHash":"0x556eec870e01bcfdf6a125bb7c60c05021448bec30aad543f7b80baa31e62004","aliceTx":"0x64f1fd6827b0dea0f101db16843cff8d1db4e1b4455e7f13e06fa06116c773cf","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1866,"hashSyncMs":0.8968,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":33,"scenario":"pending","units":"10000000","confirmations":3,"invoiceId":"0x8d6c698470baf04b9194a4d225f88a95b22c961e29296cf0702947b3e81203af","oldTip":10,"newTip":10,"oldHash":"0x1616a580967e6f880a646a8a40cf66a491b22e524c573f5dd868dd10b8cbf37c","newHash":"0x3c9d283c5188b50428846090d7e71a8806fe6658cff627da4c1c8f3716ec65bf","aliceTx":"0x7c298d3aad25311f007ca7bc9b9817498c0f04d98f7d96db6466db0aa61e1f93","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.06,"hashSyncMs":1.1616,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":34,"scenario":"pending","units":"10000000","confirmations":4,"invoiceId":"0x0c233d79b489ce8c9d4f4d6ddad01c5613b47ae37f7cd1697810d4cc07d4888e","oldTip":11,"newTip":11,"oldHash":"0xd8abc4831d552ca5bd0001c97637c8275f5da8ab444c01c0ec727dca476ca23c","newHash":"0xea1e3902a4b9aebae98c95b2cd873030644cef53fe8cca6b81626d469d55da0c","aliceTx":"0xe08bc09fe7f6a93cd657c68caec3bf0fb8dbb567399f7200139e8a99a568e07c","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0607,"hashSyncMs":1.7862,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":35,"scenario":"pending","units":"10000000","confirmations":5,"invoiceId":"0xdee249a79e888e1506f57bfa4730301d66a5dd3a19ebdf1d82218ac7311929f0","oldTip":12,"newTip":12,"oldHash":"0x995e9d47eed3f186483bf41b1529431f2c575c4ec76ac3ddb129cd41e413069f","newHash":"0xfaf1e1d4f940b94d396cf08e5b542184cc29623be9492b1b1d9f336e1e10f449","aliceTx":"0xacb2049e390151f138e7dde74edc6f2f2d02085025c61e506e5042bcd6e09242","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0648,"hashSyncMs":2.0162,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":36,"scenario":"pending","units":"10000000","confirmations":6,"invoiceId":"0x3d3769178c88d25e2833aef3bd4af81f4c36f726d28db33b7d7f2ced759ff38a","oldTip":13,"newTip":13,"oldHash":"0x0fede7693fb84afd62d6466796790883f7239ad610d09bcec4d530b9acbbe146","newHash":"0x6822a0ee1712a7e9b7c441583ef6a3f1df9bcfb342a215528c8cf08215a1bd47","aliceTx":"0x75cc0b466b26df73a9100a604f66707b4002833bdd492f743c6e2e28c61bc4da","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1001,"hashSyncMs":2.0941,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":37,"scenario":"pending","units":"50000000","confirmations":1,"invoiceId":"0x95525f96b5381069d6cbdad5197b1282248a277f78885beb31355faea8616381","oldTip":8,"newTip":8,"oldHash":"0x82f524f460475df0d050917599251879521af8e881aea80b355cedafbb79a216","newHash":"0x227b689579c4567d0487cdca7251c7f61a2efbc8c48430b602ac7e05ea8baa56","aliceTx":"0x7e55e28bdb954aa61499a27a8d386d34363be81913620dffe3edbd7217da7978","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0911,"hashSyncMs":0.8045,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":38,"scenario":"pending","units":"50000000","confirmations":2,"invoiceId":"0x947d1781c74f364f979d2f64346c5f18eb2834be00f2e26dfcc7ef8f3c60cfa0","oldTip":9,"newTip":9,"oldHash":"0x58f13839839045003d59af3967dc3c8837901902ff22a13047e3df9197b791e4","newHash":"0xd4810ef215d46dedf556b6e97f8bf38bbd6996f6798ebf0cfa5006a46cb1e85f","aliceTx":"0x29553d0c15c62f56e0a0bd8a38c3a7c2ca34fa3e2834cffda3e242e2b54acbf0","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46364,"paymentGas":70181,"heightSyncMs":0.0678,"hashSyncMs":1.0633,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":39,"scenario":"pending","units":"50000000","confirmations":3,"invoiceId":"0x799dfa12815a9a5d98e6c5c014cd83060f0f7985629e3861f0d05831f293cd3c","oldTip":10,"newTip":10,"oldHash":"0x6a7c8ede94cdf1f4fa5978b922e796feb4745b19393463e0afe05600a958f819","newHash":"0x024ad7181921682d7546eb23d4d25fd869639b7467951872e7f32d07b4a6e940","aliceTx":"0x5fd745dd6d26aea5d65ea2d38a28072c874be89d95dba544d099c2cb8c72489e","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.2583,"hashSyncMs":3.177,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":40,"scenario":"pending","units":"50000000","confirmations":4,"invoiceId":"0xd8912f4f2e0bde46eaaf6e7a8191fe02faa7eb64a664d81fbb11281b1b526137","oldTip":11,"newTip":11,"oldHash":"0x0d02052bf3903c6db18cdf0e87caa3dab839fc9186a1c35a8f37f7e4873430e7","newHash":"0xbc6447d2c5a76c6269d24bc2bf8555f4b6c7a0425d347d54afc1ba49b6ff8cd8","aliceTx":"0x3e836abb2624f2ac3ea1ecdf4b62c0f96ac00ea18f93dc14bfa98103b8fdac5a","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.3211,"hashSyncMs":1.5182,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":41,"scenario":"pending","units":"50000000","confirmations":5,"invoiceId":"0x046c85934177ca4a94731d4172571247efc11481f55ff6f3762228ee06c8d09c","oldTip":12,"newTip":12,"oldHash":"0x58caadc4cc96b0b2b3a43224ce5dfe8e564a5a1974853ce8edc303e5dd7c58ef","newHash":"0x2ec7e4be9abc24b573ff49a77366e899d55451a69badbc748f8910ba132fd99a","aliceTx":"0xf96e361c42a412a25f3c3e640def8e1b7f817d6382f94953d54bee51304c2cfc","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0617,"hashSyncMs":1.9093,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":42,"scenario":"pending","units":"50000000","confirmations":6,"invoiceId":"0x3cb0bbf13f253d374073f92de4c5b9bd8a3fb2acea313cc2a4358f4a75485f4e","oldTip":13,"newTip":13,"oldHash":"0x1421b0b04a7d01be1e4c7c85d927acb36f04588e33b5232e49c30a785dc872c4","newHash":"0xebbaa038aac30866de693f60fddda5433af14f17bb70a15e12b7af4452f27fbd","aliceTx":"0xfb32aec96808429d77efae020b0b96e67bce442885b882c28f452ef64824aa99","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0601,"hashSyncMs":2.359,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":43,"scenario":"pending","units":"200000000","confirmations":1,"invoiceId":"0x37e4536c1bbf346b1fa2138401223a08d5c37aa8a0d369a1f90b118ac5aa0c43","oldTip":8,"newTip":8,"oldHash":"0x3e765a1fadd158e6ce288ed88135f1b091ba8eb93c3e6a24d9df062686b70774","newHash":"0xef35dea1c279e8033f7ee5ab0822fc97ab843abf0b03215595286a949a562b4e","aliceTx":"0x3d0da79acf1ab0ed479134241fd5ee971343aada8a3e26fa615489f8907c80ad","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.074,"hashSyncMs":1.647,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":44,"scenario":"pending","units":"200000000","confirmations":2,"invoiceId":"0x69de7da97c6cdc7e6ffb43f47c849c750e27922b73ed0e2f833d6e508fb6ebf2","oldTip":9,"newTip":9,"oldHash":"0xc3b7cb297afc3fa6fdc60a5d1755505dbf76bbf89b4fa30745cc02822476e902","newHash":"0xf9110c98757f6638046ac9d014485a9dda58366389ebdba9939019c92c8aff58","aliceTx":"0xd7a7e85559ee50edaad9d39941a315b91ece2561183441b66dc11833735df65e","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.2143,"hashSyncMs":1.155,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":45,"scenario":"pending","units":"200000000","confirmations":3,"invoiceId":"0x033c40d9d81a75e91c2b4d4a6aa53d83ac52697b4b28b5c99d131005ab39b08c","oldTip":10,"newTip":10,"oldHash":"0xe80b1ca772e364ba83b3b5ab4043ca81acf56f54d76e7e35ea9fedd6346555cb","newHash":"0xd070d042a9a6164ec123cdb031f8453b76349accf44edbabbf78f2804bf13531","aliceTx":"0x7e7a83dccfb995c288531ad12d7ecc6cb6fb71d62a43730c767a0f6bb74e346f","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.098,"hashSyncMs":1.5237,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":46,"scenario":"pending","units":"200000000","confirmations":4,"invoiceId":"0x9723b3724367c7668989ed462c54114b90802f99e7a6ab4717c85f323c119f9c","oldTip":11,"newTip":11,"oldHash":"0x25f1d3216b4454e920a077e0244d367fb52243f0582f4f111a6360cb49fdd506","newHash":"0x30763fe267ed1365f8969169f73b715e7248b870f765c83d1ece8f334c3fdf11","aliceTx":"0x8ff2e3b4f3bf8555493248bee3a2f49415fc83f251ebf50fb4f683f0d6a832b9","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1937,"hashSyncMs":3.2759,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":47,"scenario":"pending","units":"200000000","confirmations":5,"invoiceId":"0x10908225d29e4db13b629773a9cfc25e1c67398bfb420b7c6d32858cea533d48","oldTip":12,"newTip":12,"oldHash":"0x48a9ae3dce3b803d9e84601c9a71b7c099b20f9d2d0a70280e99912ddfe34922","newHash":"0x46110f60a8d7d13e5ef848b998ccd40791352225387d1d07c1ab20206fbfa74e","aliceTx":"0x34197336931a689cfe18e4635f5c262e62ddc66b9e9d6487246a174e3d326519","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0713,"hashSyncMs":1.6829,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":48,"scenario":"pending","units":"200000000","confirmations":6,"invoiceId":"0x576ab95f58b5e91a393ac8b7295785b194afba076676e3fd743196673eac3517","oldTip":13,"newTip":13,"oldHash":"0xbe74c18bffe16bd635bb3cede79fdef6e221bbd6cc37eb6e993ffec82d1daeda","newHash":"0xebc3bed577fd069fcc615fb0fef030fa436a4db9f357cc546dc660a525890647","aliceTx":"0x2e21b52745a84e58937a37cda8d97f5e1cbdefdf76c30e919f6b8617d78e3c92","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"pending","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"pending","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0781,"hashSyncMs":1.3258,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":49,"scenario":"cancelled","units":"2000000","confirmations":1,"invoiceId":"0xb7f0118269d0eadbe7745adf897553bc643f1e50c4f03c054c1e860d475c0e3f","oldTip":8,"newTip":8,"oldHash":"0x6026f3974b8d006e956787ccb82455f0e306b8e0de23b7541925f3f8ec5ace9b","newHash":"0x28d204d0032bbddcd0cd122c3de063d697284398918944bc67d69f7b652c82ee","aliceTx":"0x4b41ed2d621f7b3ea530143bea65bb926b8d28c815ffd961bdbf47b3936401d1","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0941,"hashSyncMs":1.1045,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":50,"scenario":"cancelled","units":"2000000","confirmations":2,"invoiceId":"0x642d56f567959a03f32c87c29ef9c68cbed71b709ba87b14be11ad6cd60fb6a5","oldTip":9,"newTip":9,"oldHash":"0x7b83094c5f049f0950be00e2fecc1a59a6743b6800b26853988b60adaee6a33a","newHash":"0x68679ccfbb2962ca9b4953473cf5b6b4b2e67a2540fcecaf502769fd7ac5a711","aliceTx":"0x464cf8f37f582aa56f19b364a6891ccb7a029fc569c671760ba58728c69437e5","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0857,"hashSyncMs":1.4135,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":51,"scenario":"cancelled","units":"2000000","confirmations":3,"invoiceId":"0xf3aee70ba6267b6b7fe4862e1c57f49fdbaeaa35466e0321d2b9e137c71b1b98","oldTip":10,"newTip":10,"oldHash":"0x0d8f1551cef401a92ad2295b0b50f9b0dbbb74efc0649d6270186d41c7f75f08","newHash":"0x8523a0ad6a6353711a275d7080470e6b67a784633cbaacb18dfb7927f51d7f93","aliceTx":"0xa106cf9b7782572cb8123cdaa7bef9d3f829fcbe4044c3ce827253e8f96bd676","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0698,"hashSyncMs":1.1388,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":52,"scenario":"cancelled","units":"2000000","confirmations":4,"invoiceId":"0x5831569c7f90cf76f66c7301a869413fa71a33a85d4942ee78996e2e6282dd1d","oldTip":11,"newTip":11,"oldHash":"0xeaba35ed747c6b0eb071c181501e6c29e01a4f53872dafbe684c72d68d586843","newHash":"0xe412f3c6f837170f2c8d1fb6f849de2354e19ec2cf36945c10f85ab6ab730e73","aliceTx":"0x6f16786f6bb0ebf3208df15512f968ed21031134eca08a406e5dfa0bbaf35a51","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1125,"hashSyncMs":1.8162,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":53,"scenario":"cancelled","units":"2000000","confirmations":5,"invoiceId":"0x4057061581bc7e17282c871268d749af96e306ea8a1f1c7ffac132b24682cb52","oldTip":12,"newTip":12,"oldHash":"0x06127ebd06eeaf67a98dbc1ef491a2b636aed4b7c843ea4a80c9713a2980ea7d","newHash":"0x8114c50ec8c57709fa724beb2bd95c03a2cc03551727779c1d8d7d9d25ffea17","aliceTx":"0x9e818c3400e036e05838ba486e13fd69bcbb350f131fde1e376b0dc1f5dff2cd","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0853,"hashSyncMs":2.3388,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":54,"scenario":"cancelled","units":"2000000","confirmations":6,"invoiceId":"0x9b975dff5f7aae36365d18b923cebe598343b4776e3180bac0c9f44f409a4683","oldTip":13,"newTip":13,"oldHash":"0x102e657bf026e9518948f01e84f336d6d30eb73891fd5db424128717e9986759","newHash":"0xe6d488c34340ff6b9130eab352a6e81f3e9782041002d163f88590e497b0dbf3","aliceTx":"0x23ba874dadb81d6cfe228f47c63ea2fb77155af0c5fb1ed39ca86d39b9fef17e","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1192,"hashSyncMs":2.2949,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":55,"scenario":"cancelled","units":"10000000","confirmations":1,"invoiceId":"0x5805ad98af79d839cf3300876f29130b8f0e1e95b3de27ae7a4ddb309e9cbee6","oldTip":8,"newTip":8,"oldHash":"0x840a368eb57ccfb16e1219368eccfe7427fa82c6bdd402b723d3d5ac7ad45c65","newHash":"0x15f74cd376e0deb0057286d1690a469ed69ff3b06aa9928de5a6ecbb350b225e","aliceTx":"0x954e8e3ded76588cf937d9f81a4cf0e124d521c4318d04364570102d7fa145cb","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90981,"approveGas":46352,"paymentGas":70181,"heightSyncMs":0.0769,"hashSyncMs":1.1755,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":56,"scenario":"cancelled","units":"10000000","confirmations":2,"invoiceId":"0x1b73eaa74d7f8948fd383fdebe7469331bd5518e7ae3c6f96466002cb91a3d9e","oldTip":9,"newTip":9,"oldHash":"0xc465938265d74b259df51f223824b17cb10d03329d24a043d44c8a5b50a793fa","newHash":"0xe03ffc25560c5369f97e9cf4770d97eeb068a66648cc25c5d4dc599bb9aa69a4","aliceTx":"0x4321da0549eb49f4bffcf77b3f5de0846ca6d0dc8d91bd5658093ad2d889da82","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90981,"approveGas":46352,"paymentGas":70181,"heightSyncMs":0.0793,"hashSyncMs":1.3585,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":57,"scenario":"cancelled","units":"10000000","confirmations":3,"invoiceId":"0x3c60a296128b3efd1d5d3ee3c9a6c17d22a4b35a0676ef0322fa1845f4472916","oldTip":10,"newTip":10,"oldHash":"0x70335e929ac13e8e7e9cc56c6d6ebf1e00dd37992615123a3abe183801b525ca","newHash":"0x60d3b114d09d8d78b92ba94ceb29873fb0e0d4b1193d770ec4ebecad9abcff41","aliceTx":"0x13b7e3734041c2b23808bfe5ffd5edc6d2c99f1708b53fbd7ae8db3177c479ca","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0825,"hashSyncMs":1.5559,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":58,"scenario":"cancelled","units":"10000000","confirmations":4,"invoiceId":"0x42bc171da3bb0a9f2a917ad0215fccc8e9ce9ce376659f588227c251c57779a3","oldTip":11,"newTip":11,"oldHash":"0xf61978042fc573f7c4ae3fda58e1ea87cf568877388046a1b135aebb90ac8498","newHash":"0xd14f310097873328f5aaf16e7e17692299ef8a9bf2585c39626db944da58c481","aliceTx":"0x10bb2ba36f4359d8fd2013f5e77707d353466ac4a25713de7a601988650e4779","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0948,"hashSyncMs":1.4313,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":59,"scenario":"cancelled","units":"10000000","confirmations":5,"invoiceId":"0xfacd10661f267912682669094163a5222115df40174b701dfcd4839c490d7d76","oldTip":12,"newTip":12,"oldHash":"0xe6fb313bc74689f8f22ec08277baf3a90ba6bce013e5e3d18b7b1318f31110d2","newHash":"0xbf79d4d45aa3a61419e883626ac16ac9a3e612f87e90174b991f763ccf680a3e","aliceTx":"0xbdda6773b0a1265f576fedc65d61bc21304feba42a273a41f9f797322ae9f070","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.073,"hashSyncMs":1.8855,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":60,"scenario":"cancelled","units":"10000000","confirmations":6,"invoiceId":"0x063aad8d7d69d92e2348e7ab1d9aeb14073ff13516e0bd3f4c7bc36a91cfa967","oldTip":13,"newTip":13,"oldHash":"0xe0f2dabb90af21589f2371aa5b776703ef246579581827df82117c8f6e644cdf","newHash":"0x14992c13b3fc6afe735a16360ddfe36141889cd5507d9ed54da55b059e82ba66","aliceTx":"0xa9abc5c99678a2802528c7b7c5c823584e104496e93b26cf012c1f38ef3e6c63","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.2044,"hashSyncMs":4.6561,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":61,"scenario":"cancelled","units":"50000000","confirmations":1,"invoiceId":"0xf06fb4a95db97bff4115b1353b765ac6b3a2f21def1f69930733371ac7f08c1d","oldTip":8,"newTip":8,"oldHash":"0x82d55da9265ccc1b6e346e03b52fc917b3e1ffbf5ea1b1b949845b43fa39f4e9","newHash":"0x186782e291fc7ddf2810e5a3f2dc1bf33a11d6d026bcef70ea9d76682a136999","aliceTx":"0x1eacabb496c485333f01057c4e2b2776aa5bc29314398d638bec89aa754483bb","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0723,"hashSyncMs":1.2267,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":62,"scenario":"cancelled","units":"50000000","confirmations":2,"invoiceId":"0x31f9a12ef9e45f42f6e9a51cb7231c77958c3dc4bd39abd86ed70ddc19a0e77e","oldTip":9,"newTip":9,"oldHash":"0x3b03d432356196f86ec1f956956edf4ded32c8e3c9c34b1ddc1c8c85bbe6e285","newHash":"0x4b2c45c275a59eaa7eeeca201c970729f670e0a800c427c676a65a977933b557","aliceTx":"0xceee8979284b7eac977a04afbc28d246dd106233d5b390c77c85cffa8ccf5faa","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0736,"hashSyncMs":1.2284,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":63,"scenario":"cancelled","units":"50000000","confirmations":3,"invoiceId":"0x78d36856f37e2693ba0577e69327ecae12b2c899e5afedc27c7f2327d954a04e","oldTip":10,"newTip":10,"oldHash":"0xb951461f65d9ad0860bbf21710644059eca3c0e10a03d90f44c4256fbecae623","newHash":"0xc39e7ebffeeb9f1ccb1d24838e871bd40d1c7436ec2f909f6581f58cd0bcb7bf","aliceTx":"0x5e9c31733cf4a8a680ed2816c30ccdce006f7d5ca1ea5e4047588858b211b267","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0594,"hashSyncMs":1.2056,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":64,"scenario":"cancelled","units":"50000000","confirmations":4,"invoiceId":"0x4e88983dab349206db5048030b5115c58a8ec7483e506c1f6d8a864017884e0c","oldTip":11,"newTip":11,"oldHash":"0x95f4f06c378e80d3c2d6417c1f8e94571a16267ba115b71389437ffb2f7f8bda","newHash":"0x69cc1c5d7a597e1901b01b5c377417f797e92cb93f2a0549fa925187cdc64b59","aliceTx":"0x6a63af570b8537789c576e5027145bf4612ca628d233f3f72e57e358adb16b9d","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0976,"hashSyncMs":1.509,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":65,"scenario":"cancelled","units":"50000000","confirmations":5,"invoiceId":"0x57a6c1468dc8a9cb8b8e2bc1abd97be6fd328afd064e643d16a4546dced4f5e2","oldTip":12,"newTip":12,"oldHash":"0x9517fc9957054356226970e8fe9e42a4a00bc5d7ea5c8ae9dc1883f8c3bd6bc1","newHash":"0xf1149cfcea7c208b58d8d5290bf09e2bf90ec6172674da5fb3454c19f00f9def","aliceTx":"0xd3b8846271c595dfc265d3f4c6b5370d2bd397b39926ee26545e44990a892d40","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.1385,"hashSyncMs":2.1169,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":66,"scenario":"cancelled","units":"50000000","confirmations":6,"invoiceId":"0xb34e2f164e0d149db02348c7453a19aeab89ba437d038787bd4cd0d853355474","oldTip":13,"newTip":13,"oldHash":"0x788b33f1679bb5edccee91847c38f3f6e665c4816841c85dabdcff9ecfbfa493","newHash":"0x042dc0c46af9435d23dd36f077117369fb13b87b0be1b80696745ee041c28bad","aliceTx":"0x9b31d74b255bf9fa9a19aa17e6cbcdab32f85fbd5df4eea28057a99f67737144","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.1124,"hashSyncMs":3.631,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":67,"scenario":"cancelled","units":"200000000","confirmations":1,"invoiceId":"0x8fa658090b4a13a944839ee7e7507c7570f84c036a45bf8fcc61f3098d6a2ef3","oldTip":8,"newTip":8,"oldHash":"0xcde129e83d946189a1e2d830cc5a4d40db61c4e88cde7b9be5b236ed83a65146","newHash":"0x7729bde3b01dd6dd86c0c2a3d110641a343b7c37be564d637eeb5f9333fad77c","aliceTx":"0x2cd551a612c768fb3df1df66fd034151e6e94e5bce4b01922c4a4518544fdc17","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.089,"hashSyncMs":1.5258,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":68,"scenario":"cancelled","units":"200000000","confirmations":2,"invoiceId":"0xc76bc8f49e10a8732f21d04ec6fcb2ec5fe7a1c3ccd6756217f4766b3af20b04","oldTip":9,"newTip":9,"oldHash":"0xeb1e73bdb82b03ead26d6969ae191cf9faabc182545f21c5306bd3135c43abd1","newHash":"0x8a64ed26c9529abd1833a335d41473e49ef54e5c4cfc8f383d9736040d5de881","aliceTx":"0x7720f4c6a5ef763a762b12a5e6464e9f5cdff6c680f3bd0e29505711b329d1bb","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0894,"hashSyncMs":2.7091,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":69,"scenario":"cancelled","units":"200000000","confirmations":3,"invoiceId":"0xc4be91a76eaf75cf39beeb901d8229d2da12214f3c9a903e8309b2dbdf6d8ef4","oldTip":10,"newTip":10,"oldHash":"0x8fd9aee79d3f1d62e89ab6f836b6fb861e606be04a8d19d88e3b5244075bae71","newHash":"0x54d18e53de71821d2f5b5c01b74808b8b0874c10c94b654476006812c666d76a","aliceTx":"0xecb7d83e2e33c1874f7580fb5753c17a1cecfb3275b27de06adc1cbf771b78ec","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0926,"hashSyncMs":1.7159,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":70,"scenario":"cancelled","units":"200000000","confirmations":4,"invoiceId":"0x673d052d24d779e16649b99d921f530a9fa619530e7ac57c323c80223f9ab083","oldTip":11,"newTip":11,"oldHash":"0xf8acce1d229dcb82270f3ea080f90c67b259d9c78e16232f59c0802a2df439e1","newHash":"0x5ca047b92cd7e073d5b889bafd763058c9bea3dd7921aec4536383a9b3ad1c7c","aliceTx":"0x0c1d17e680a4849a7651702cebfef84ffd775e0142179b9ed458d42709c8469f","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0618,"hashSyncMs":1.3474,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":71,"scenario":"cancelled","units":"200000000","confirmations":5,"invoiceId":"0xf22fb40cccd76eca6cf518d89eb420323e335bd3000e1e33cee6febc5db8c39e","oldTip":12,"newTip":12,"oldHash":"0x9a6f2a60ebf5c05bc8560895e8af3da53ae05ec51f480e274a38093e18a60d1b","newHash":"0xd207b0397c22488b8358b175a265ffab8922a6232802a81c1905c6a3bcdca68a","aliceTx":"0x1d0538f4c41f93293f1016ee62f83b76c06e39b133ace0b18ec77052dc890442","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90981,"approveGas":46352,"paymentGas":70181,"heightSyncMs":0.0805,"hashSyncMs":1.4665,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":72,"scenario":"cancelled","units":"200000000","confirmations":6,"invoiceId":"0xe2f289f51a3d4cbd501bd393bc950817076aa4607b75ee7dbc8ef87483901658","oldTip":13,"newTip":13,"oldHash":"0x0f99e060b805ddf6df4a2c854994a6808faae91e14502ebd7a9aeca4eef443e9","newHash":"0xf12e6498c180a0b4757dde09718d4c8d9af32c49b94498d942ac0a7926208ee8","aliceTx":"0xcd7402bcc7d5a433f459d37aa1e426f0d70460bac94c7bd4118717540bd9a317","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"0","truthStatus":"cancelled","truthPayer":"none","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"cancelled","repairedPayer":"none","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0603,"hashSyncMs":1.5138,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":73,"scenario":"repay","units":"2000000","confirmations":1,"invoiceId":"0x9a627562e42c29d3657cf221686db85f74531199f5f8263348108201d3fc0db3","oldTip":8,"newTip":8,"oldHash":"0x8d7542d37f27739781f49ea53ea2a0b46616e8f5b59725c6f24c7c4f87f6f4c9","newHash":"0x0a514a083a53dac2fdc7c8e3ee1af29815897012c7f478b1a01ce1bbf3889cce","aliceTx":"0xf524d1975e68ea009ff95bacd8109f8a63404f8f8f72247479e38dc0e416e3a0","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"2000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1794,"hashSyncMs":2.826,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":74,"scenario":"repay","units":"2000000","confirmations":2,"invoiceId":"0x13c98434afec2bccffad17c9e10fc55dea3f299a6a92edd2df427e7b8b1998ec","oldTip":9,"newTip":9,"oldHash":"0xcad03d1eeeb5a04b1692af2697ce11c6919b1aed1ed972cc349d78faa68a1d6a","newHash":"0xa1fbd421d700ac7d433c91cc69473bebb8c6d69c5f0334c2812c3e200f209d83","aliceTx":"0x91072d759460430eab7a9e00b08b15e24b9b0e2e2f054dc8a8a74a3ae1b290ca","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"2000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1593,"hashSyncMs":1.6632,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":75,"scenario":"repay","units":"2000000","confirmations":3,"invoiceId":"0xe342d34920e8a2aa717374f3c2714518c3c010472e3ec05ca3117ea82375da47","oldTip":10,"newTip":10,"oldHash":"0x275c99416c4fd12eedc195b5bfc5928b0e0fab14a9e81afff6b1dfbcd1e7d31b","newHash":"0x0c4a0e0118a45ba0fd53e657684b4ed913f3cf7a0d7dce91bfc46c213b51d7fe","aliceTx":"0xceb48652ef91cc853ec3e5fd196d6a19a5a08e55b31163d808070f1d895db46c","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"2000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1308,"hashSyncMs":1.7611,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":76,"scenario":"repay","units":"2000000","confirmations":4,"invoiceId":"0xfbb29ef350f9677072f127c42e258eedb4971e4cf28e603a6de9563b86bc8592","oldTip":11,"newTip":11,"oldHash":"0x440daaee15a23c5afcf3e44a2c08d5819d906fd11a10fa1b5b636f0f3a814f16","newHash":"0x7cf0cb41a6c7d0f33b9f0d4aa4e64729f51ae91c40a8239a80650d97b493820f","aliceTx":"0x32a3f73ac833078af32366002d276d7a77427e2a1bdb5158d33c62b9400670a6","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"2000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.095,"hashSyncMs":1.6991,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":77,"scenario":"repay","units":"2000000","confirmations":5,"invoiceId":"0xe11044e656ee9b59f909b7e7eec21a5738fdd97f6067cda112f934af944c6024","oldTip":12,"newTip":12,"oldHash":"0x32117e8546145e69cb66d9ed66f3a9102c35c8fa10b0f69744e654285d146689","newHash":"0x1e712e4f2c909b8daeb6d3fba8b652f598588acb0de957f63fcab3a302ade4ac","aliceTx":"0x8f73438b0abbfded39a10487ad33fcf716de29950ca0b5d01845ff29c24a8ed7","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"2000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0799,"hashSyncMs":1.9967,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":78,"scenario":"repay","units":"2000000","confirmations":6,"invoiceId":"0xa06c9f925e8a4d1eafaa2d1130f224bdadc1d2851bb8aa7748ea20a7fdae6eb6","oldTip":13,"newTip":13,"oldHash":"0x33cb3fa1dce47f2959848a9f0d295c96098efed2bfb561e040d844228a804d48","newHash":"0xbe9c6d4bf9453098c381e4e6cf4c71ee1653434120ef5d08dde968999a116b8b","aliceTx":"0x604d0d4841b2674c1c17d9ebfbd2e2ed146c2719d0c09903e035e789a14e86f0","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"2000000","balanceAfter":"2000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0991,"hashSyncMs":2.4995,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":79,"scenario":"repay","units":"10000000","confirmations":1,"invoiceId":"0xfac926d2cc3787e9a09e10436b52ba75085014d74ce994ce9ac5801911c7f8f7","oldTip":8,"newTip":8,"oldHash":"0xb0c5cd3f4332ea7b12c73b6cac2004f165bb43d219fed1f1ad17acdccea3fc4e","newHash":"0xd202a46f21296c75abfadfbd3f0386fced9347b0040bf3f4108ffe129b815c95","aliceTx":"0xb260c0d1340c6b1f5d59d3eb934cc6223ce48649722b399b63396fba9a994f60","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"10000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0961,"hashSyncMs":1.0284,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":80,"scenario":"repay","units":"10000000","confirmations":2,"invoiceId":"0xab9cf5b4054b278647b8eb1fbbf2d280f748fb5890cebbe40b1f141e29802857","oldTip":9,"newTip":9,"oldHash":"0x0211cccf67c4be175e5fbf43f9e547e6a9b027c9a734c6c4505e4d76afae8dcd","newHash":"0x7f0eb858e316f543664c9b765403ecd4c9ed7bffdb3189f973c28f2635782510","aliceTx":"0x2a00989a7538d51532d429f3d9aae0e75fdc38d9cc850f3c489fff5f58608cbd","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"10000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.083,"hashSyncMs":1.3801,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":81,"scenario":"repay","units":"10000000","confirmations":3,"invoiceId":"0xf0fd572e6ba5a939fe1b2ba82c76f806f3f075dd305bbd27e74a2bdb7ac60828","oldTip":10,"newTip":10,"oldHash":"0x04c9388ee5bc05806b25d564c67e3d183dd73f5bbcb538fdbab62e8b2987d681","newHash":"0x56a3e1f1012b352d43b3f41bfa082c72435df50d54a8288dadc9cfa0bd111313","aliceTx":"0x86dfdcacee321dae4354fbc0373065503ab2843390a45671e2672a3404e936c4","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"10000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0711,"hashSyncMs":1.9462,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":82,"scenario":"repay","units":"10000000","confirmations":4,"invoiceId":"0x7baecc2a056375e3ed93736c0575947e7bed1c0cf35d0349fe8402c966168bce","oldTip":11,"newTip":11,"oldHash":"0x0c3d6e1f4478abd9261a28edaeb20ea87d67cc5400d759230bd136c57aca0fef","newHash":"0x9aad77f2ef0f9c62698a29d906fad45fc56f1f21fee3612fd34d71a232140100","aliceTx":"0xcacef25519e50ae2222ad0653fdf577072e741708130296115c4bb5770c4ce7f","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"10000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.1454,"hashSyncMs":1.9097,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":83,"scenario":"repay","units":"10000000","confirmations":5,"invoiceId":"0x106c7efb02b3ce31bf54783ef167d800e16f8549098c8578594308d5f825ca15","oldTip":12,"newTip":12,"oldHash":"0xbe9c1d7ea7c66709c5bce177abe183b87c8b6810afa614990bba56cdd60fe157","newHash":"0x36a6d374a3a6e9712b54385769df94b9b8afa805aa2aff87c1fc67be20457aee","aliceTx":"0xf0be653a6ef28195019154d2b767e246d33eae3a68f5e5e74e063b956a57f7a0","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"10000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90981,"approveGas":46352,"paymentGas":70181,"heightSyncMs":0.1981,"hashSyncMs":2.3212,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":84,"scenario":"repay","units":"10000000","confirmations":6,"invoiceId":"0x2a67a3e73689c3b034b8bd768f3ee3eee88290f9a71836115517bdc062c3d3ab","oldTip":13,"newTip":13,"oldHash":"0x424ba7eb05170941c736b1f113b3c0a17e723d9cc54b42fd001e1b959a172ed6","newHash":"0x9f77d60ba8aa19a283acdbf10ab1e339dba6ac43151b5cc8892f61c6712614f5","aliceTx":"0x4e14e2b925c396e757dd1f462179ca44358f6428e9b4a5213a711c18ff8a2b6a","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"10000000","balanceAfter":"10000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.11,"hashSyncMs":2.611,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":85,"scenario":"repay","units":"50000000","confirmations":1,"invoiceId":"0xd5320d67f2803d119604faab232e42b4bd1ae783277d0a2ae6190219edc8d9a0","oldTip":8,"newTip":8,"oldHash":"0x3cf87861822f98063d50151b60f6967edacab9db1c317146be75de62dda64095","newHash":"0xe4779f3f1f0ea4ef13d8aaaeb6ef3012ea582c2105413361d5c1761f543138af","aliceTx":"0x0684c525cc501bfb07a2c64a2131786cfb89da2d71a14a6113f48aacdf7ebd89","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"50000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.1176,"hashSyncMs":1.1117,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":86,"scenario":"repay","units":"50000000","confirmations":2,"invoiceId":"0x879e656ed8898201b87919824027bc98ea368af55bc6fb3d685da67cf032deca","oldTip":9,"newTip":9,"oldHash":"0x78016a1f62d902127192d921045de651a33a4425a12e698b4da5fdd93b019d17","newHash":"0x8755dd583b33edcc2dfb2c376b34fd43d9e35bf936c721e885952f62b64ab7bc","aliceTx":"0x32cfd09f61b4b42818a4749e7ad32fbac91b87ae82fa70eafb898679c46008b5","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"50000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.078,"hashSyncMs":1.3552,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":87,"scenario":"repay","units":"50000000","confirmations":3,"invoiceId":"0xa0e94c4262af22f5c501b7cfafbd3e71e33c4abfa91afe21205128e1a51d9d9c","oldTip":10,"newTip":10,"oldHash":"0xf63cf2584645fa16c349dd38992e3ca8d0f03d3bfedb464a1e24b49cf251cac3","newHash":"0xc7f5a086472ff14966df53443e8c2d99f93e92b37f32800e484173778d8d0a14","aliceTx":"0xa86d12136d74bfcf2867486a5a597a4467629c38354e27406e161bdb7efb1522","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"50000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0688,"hashSyncMs":1.565,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":88,"scenario":"repay","units":"50000000","confirmations":4,"invoiceId":"0xd974b26ba36166eb08d38fc3ac36296e298abea9a4db334c645dce4c705eaf60","oldTip":11,"newTip":11,"oldHash":"0x028fcd54ff299e781d2ec0b24afd2225b92c8b56aa9ea8de7522400278908d0a","newHash":"0x3d6b8a4addbde2fb304b0c0601757b84e1d0809448aa8c043836a2464ba58f08","aliceTx":"0x13bdd738c01ae4ab87913b992e337abedd3246b9cc0c78ae3c3b53a5642a6f4c","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"50000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0683,"hashSyncMs":1.6661,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":89,"scenario":"repay","units":"50000000","confirmations":5,"invoiceId":"0x360b7cdddb2e96d43d9bf2fde901636dd39fb4c53578076783e86c4dc391813f","oldTip":12,"newTip":12,"oldHash":"0xa99af442a25c959f666b6cf8c9118a2d2f9c4d394e72e8b204773ea19a3af33a","newHash":"0x068ea7a56cf193173acf214e4d4051e72a08cecd65cd1d38d092666d8dc6e532","aliceTx":"0x307103f53ec3bacb10cac192b5c8fb09612c67aa65b16d716fd79153eff6e107","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"50000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.0909,"hashSyncMs":2.518,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":90,"scenario":"repay","units":"50000000","confirmations":6,"invoiceId":"0xe3184650c35d3fbbb481c98d242595b048a47891f6e4c20d686a221f56a64654","oldTip":13,"newTip":13,"oldHash":"0x72d15bbf15b9d0a7fd04511177758a705217953230b57326eb645a6f30dd3e99","newHash":"0xa814ab2bb8dd539b1949df0b416dc79ce1d66471626c1c5341e24228aae087c5","aliceTx":"0x9fe60824a586fa138a4fba4073cdeabb465a680ff11b59e17b8942457a0e0cd9","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"50000000","balanceAfter":"50000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":91005,"approveGas":46364,"paymentGas":70193,"heightSyncMs":0.1032,"hashSyncMs":2.334,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":91,"scenario":"repay","units":"200000000","confirmations":1,"invoiceId":"0x004a79dbf1aa79493aa1b4b04f558b8e51807dea71ca6654d95a2afc0f4ea26d","oldTip":8,"newTip":8,"oldHash":"0xf2b844177f8f3880ea2c6396130c7a49cc080a400721b2fa11eb01bb58f54faf","newHash":"0x414662250ad553a7593335949cfcbf4e08d7e608dcd9ccd78a11e204cd1c41eb","aliceTx":"0x648ccf0ed9ec6d2691a2ef34dc7687c8d28392ee8b984015486dd2251348325d","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"200000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90981,"approveGas":46352,"paymentGas":70181,"heightSyncMs":0.0871,"hashSyncMs":1.012,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":92,"scenario":"repay","units":"200000000","confirmations":2,"invoiceId":"0xc6424d29fc785781e4b8c1ed8db8b884d0e6d1c7f83a8a255c9e1048a7e6d88d","oldTip":9,"newTip":9,"oldHash":"0xcb5e663c92ed7a474ea8ec74ec7bbd71c182f6e29b08215d2c1e908b88fe5b55","newHash":"0xc401b83b25862c82dfa926302eadcbdf7ee3f815a35ed61a3ba7b0ab4e06eb02","aliceTx":"0x42cef8f49c5b7ae4adfc79c80c930b660d164ab92ed88a0c888b1024e07a620e","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"200000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0712,"hashSyncMs":1.073,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":93,"scenario":"repay","units":"200000000","confirmations":3,"invoiceId":"0x582a5e6231d897dc419f4689f8f7c599b5f265657888821080945085b0774b4f","oldTip":10,"newTip":10,"oldHash":"0x126905e299b7dbd5d6eb4dee006e9b4e4b81df4a740d403d2f1d087226f8f626","newHash":"0x763acf4ba059b847dd56f515b0b78a2f06a24c96de33347f3d4bb11919c711d5","aliceTx":"0xf7c0db56da052bfb4680463925a04d74f3091d55aff1e33df26bc5f9557d8c7f","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"200000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0963,"hashSyncMs":1.8208,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":94,"scenario":"repay","units":"200000000","confirmations":4,"invoiceId":"0x4f3e7a344cd0fc979ba85f4b2d8234d22210d827adb2182256128e0916459b75","oldTip":11,"newTip":11,"oldHash":"0xba0738f0653958c6323e6996f5216b44e3f8b5ae5cdafde7d982f0af675811a4","newHash":"0x37651c1216410350d2a4f84dd24b8edc4d57efcd491cd20686c14e33370a5098","aliceTx":"0x8c231f76324e9a36fb0d194178ab0c6f28a1d2832c2c375112c059a8876d236e","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"200000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0977,"hashSyncMs":1.583,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":95,"scenario":"repay","units":"200000000","confirmations":5,"invoiceId":"0x943ce7038c56f4d7974d93676dde542c97e37fd37508545bc94cddc4d1294943","oldTip":12,"newTip":12,"oldHash":"0x2f5e56c3c1b1eafe791e44d7826f5d2a16f46d3d08a5a14df5ca1a014abcad7c","newHash":"0x77cb95ce44cab86242e63ddd6dfa03d12c081a523475b1307d2856b1482b8043","aliceTx":"0x0d3f930359fc6e61be1e61167d94b35251ecaf50131f618f55673a28055e531c","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"200000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0735,"hashSyncMs":1.845,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null},{"trial":96,"scenario":"repay","units":"200000000","confirmations":6,"invoiceId":"0xb597737c60c62cc25f6d23f0780155b44496b5e758405c5e38f8c96e9295c144","oldTip":13,"newTip":13,"oldHash":"0x9409fed9b4675435481dfc48e74b75ed75d82291ffd85cbce1239ad640aba371","newHash":"0xfae26bfb4890a32e5787b7bf9cbc1fb7f6fc616fea5db8643765cb2440077f5b","aliceTx":"0xac85f2951317ecb215b8079f126ceed9419c250e2e0ae3cc2d69ae6120dc1b96","common":7,"removedEvents":1,"affectedOrders":1,"balanceBefore":"200000000","balanceAfter":"200000000","truthStatus":"paid","truthPayer":"Bob","baselineStatus":"paid","baselinePayer":"Alice","repairedStatus":"paid","repairedPayer":"Bob","baselineWrong":1,"repairedWrong":0,"createGas":90993,"approveGas":46352,"paymentGas":70193,"heightSyncMs":0.0961,"hashSyncMs":2.3933,"k1Wait":null,"k2Wait":null,"k3Wait":null,"k4Wait":null,"k5Wait":null,"k6Wait":null,"tieredWait":null}],"scale":[{"prefixOrders":10,"repeat":1,"first":"incremental","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":1.1102,"fullMs":7.7762,"allRowsEqual":1},{"prefixOrders":10,"repeat":2,"first":"full","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":0.9388,"fullMs":8.7794,"allRowsEqual":1},{"prefixOrders":10,"repeat":3,"first":"incremental","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":1.443,"fullMs":9.7465,"allRowsEqual":1},{"prefixOrders":10,"repeat":4,"first":"full","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":1.3854,"fullMs":7.7352,"allRowsEqual":1},{"prefixOrders":10,"repeat":5,"first":"incremental","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":0.8759,"fullMs":7.3523,"allRowsEqual":1},{"prefixOrders":10,"repeat":6,"first":"full","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":1.5693,"fullMs":8.8951,"allRowsEqual":1},{"prefixOrders":10,"repeat":7,"first":"incremental","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":0.934,"fullMs":7.1429,"allRowsEqual":1},{"prefixOrders":10,"repeat":8,"first":"full","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":0.9866,"fullMs":7.9694,"allRowsEqual":1},{"prefixOrders":10,"repeat":9,"first":"incremental","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":1.0119,"fullMs":8.4275,"allRowsEqual":1},{"prefixOrders":10,"repeat":10,"first":"full","rows":11,"incHeaders":5,"fullHeaders":16,"incLogReads":1,"fullLogReads":13,"incRebuilt":1,"fullRebuilt":11,"incMs":0.9684,"fullMs":15.6768,"allRowsEqual":1},{"prefixOrders":50,"repeat":1,"first":"incremental","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":2.3754,"fullMs":38.0876,"allRowsEqual":1},{"prefixOrders":50,"repeat":2,"first":"full","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":1.4013,"fullMs":36.2448,"allRowsEqual":1},{"prefixOrders":50,"repeat":3,"first":"incremental","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":1.0362,"fullMs":26.0387,"allRowsEqual":1},{"prefixOrders":50,"repeat":4,"first":"full","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":0.8677,"fullMs":30.6014,"allRowsEqual":1},{"prefixOrders":50,"repeat":5,"first":"incremental","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":0.7495,"fullMs":21.4877,"allRowsEqual":1},{"prefixOrders":50,"repeat":6,"first":"full","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":1.195,"fullMs":20.537,"allRowsEqual":1},{"prefixOrders":50,"repeat":7,"first":"incremental","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":1.517,"fullMs":24.838,"allRowsEqual":1},{"prefixOrders":50,"repeat":8,"first":"full","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":0.7004,"fullMs":29.5797,"allRowsEqual":1},{"prefixOrders":50,"repeat":9,"first":"incremental","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":1.1001,"fullMs":24.9103,"allRowsEqual":1},{"prefixOrders":50,"repeat":10,"first":"full","rows":51,"incHeaders":5,"fullHeaders":56,"incLogReads":1,"fullLogReads":53,"incRebuilt":1,"fullRebuilt":51,"incMs":1.1515,"fullMs":26.8338,"allRowsEqual":1},{"prefixOrders":200,"repeat":1,"first":"incremental","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":0.6112,"fullMs":101.7274,"allRowsEqual":1},{"prefixOrders":200,"repeat":2,"first":"full","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":1.362,"fullMs":83.1636,"allRowsEqual":1},{"prefixOrders":200,"repeat":3,"first":"incremental","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":0.6477,"fullMs":92.1483,"allRowsEqual":1},{"prefixOrders":200,"repeat":4,"first":"full","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":1.1707,"fullMs":80.7852,"allRowsEqual":1},{"prefixOrders":200,"repeat":5,"first":"incremental","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":0.9581,"fullMs":109.0786,"allRowsEqual":1},{"prefixOrders":200,"repeat":6,"first":"full","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":0.7983,"fullMs":93.9563,"allRowsEqual":1},{"prefixOrders":200,"repeat":7,"first":"incremental","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":0.7793,"fullMs":94.3891,"allRowsEqual":1},{"prefixOrders":200,"repeat":8,"first":"full","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":0.7474,"fullMs":83.6382,"allRowsEqual":1},{"prefixOrders":200,"repeat":9,"first":"incremental","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":0.8107,"fullMs":80.5101,"allRowsEqual":1},{"prefixOrders":200,"repeat":10,"first":"full","rows":201,"incHeaders":5,"fullHeaders":206,"incLogReads":1,"fullLogReads":203,"incRebuilt":1,"fullRebuilt":201,"incMs":0.822,"fullMs":76.948,"allRowsEqual":1}]}
+    </script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id),
+        { trials, scale } = JSON.parse($('data').textContent);
+      const sections = Array.from(document.querySelectorAll('section'));
+      const notes = [
+        [
+          'https://ethereum.org/stablecoins/',
+          'ethereum.org，穩定幣介紹',
+        ],
+        [
+          'https://eips.ethereum.org/EIPS/eip-20',
+          'ERC-20 規格',
+        ],
+        [
+          'https://geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub',
+          'Geth 事件與重組說明',
+        ],
+        [
+          'https://www.sqlite.org/transactional.html',
+          'SQLite 交易語意',
+        ],
+        [
+          '',
+          '原始資料收錄於 evidence/trials.csv',
+        ],
+        [
+          '',
+          '原始資料收錄於 evidence/scaling.csv',
+        ],
+        [
+          '',
+          '計算依據為 evidence/trials.csv 及 policies.csv',
+        ],
+        [
+          'https://ethereum.org/developers/docs/consensus-mechanisms/pos/',
+          'Ethereum PoS 最終性說明',
+        ],
+      ];
+      let active = 0;
+      function show(i) {
+        active = Math.max(0, Math.min(i, sections.length - 1));
+        sections.forEach((s, n) => {
+          s.hidden = n !== active;
+          s.classList.toggle('on', n === active);
+        });
+        $('back').disabled = active === 0;
+        $('next').textContent = active === sections.length - 1 ? '回首頁' : '下一頁';
+        $('pos').textContent = active + 1 + ' / ' + sections.length;
+        const [url, title] = notes[active];
+        $('notes').replaceChildren();
+        if (url) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = title;
+          $('notes').append(a);
+        } else $('notes').append(title);
+        $('cue').textContent =
+          active === 2
+            ? '切換情境、金額與深度，查看逐筆證據'
+            : active === 6
+              ? '切換固定確認數，觀察金額和等待時間'
+              : '可用鍵盤左右鍵換頁';
+        window.scrollTo(0, 0);
+      }
+      $('next').onclick = () => show((active + 1) % sections.length);
+      $('back').onclick = () => show(active - 1);
+      $('toggle').onclick = () => {
+        $('notes').hidden = !$('notes').hidden;
+        $('toggle').textContent = $('notes').hidden ? '資料來源' : '隱藏來源';
+        if (!$('notes').hidden) $('notes').scrollIntoView({ block: 'nearest' });
+      };
+      $('screen').onclick = async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          $('screen').textContent = '請使用 F11';
+        }
+      };
+      document.onfullscreenchange = () => {
+        $('screen').textContent = document.fullscreenElement ? '退出全螢幕' : '全螢幕';
+      };
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'SELECT') return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          show(active + 1);
+        }
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          show(active - 1);
+        }
+        if (e.key === 'Home') show(0);
+        if (e.key === 'End') show(7);
+      });
+      function tr(id, values, style = '') {
+        const row = document.createElement('tr');
+        row.className = style;
+        for (const v of values) {
+          const cell = document.createElement('td');
+          cell.textContent = v;
+          row.append(cell);
+        }
+        $(id).append(row);
+      }
+      const types = {
+          normal: '正常付款',
+          pending: '付款消失',
+          cancelled: '商家取消',
+          repay: 'Bob 改付',
+        },
+        status = { pending: '待付款', paid: '已付款', cancelled: '已取消' },
+        person = (p) => (p === 'none' ? '無' : p);
+      const num = (v) => v.toLocaleString('en-US'),
+        short = (h) => h.slice(0, 10) + '…' + h.slice(-6);
+      function trace() {
+        const r = trials.find(
+          (x) =>
+            x.scenario === $('variant').value &&
+            +x.units === +$('amount').value * 1e6 &&
+            x.confirmations === +$('depth').value,
+        );
+        $('traceBody').replaceChildren();
+        tr('traceBody', ['舊分支', '已付款', 'Alice']);
+        tr('traceBody', ['只看高度', status[r.baselineStatus], person(r.baselinePayer)], 'hot');
+        tr('traceBody', ['雜湊重建', status[r.repairedStatus], person(r.repairedPayer)], 'green');
+        tr('traceBody', ['直接查合約', status[r.truthStatus], person(r.truthPayer)]);
+        $('evidence').textContent = '第 ' + r.trial + ' 組，鏈高維持在 ' + r.oldTip;
+        $('heads').textContent = '舊雜湊 ' + short(r.oldHash) + '\n新雜湊 ' + short(r.newHash);
+        $('result').textContent =
+          r.scenario === 'repay'
+            ? '餘額仍是 ' + r.units / 1e6 + ' dUSD，但新分支的付款人換成 Bob。'
+            : '商家餘額從 ' +
+              r.balanceBefore / 1e6 +
+              ' 變為 0 dUSD。兩條鏈最後共同的區塊是第 ' +
+              r.common +
+              ' 個。';
+        $('proof').replaceChildren();
+        for (const [s, v] of [
+          ['訂單', r.invoiceId],
+          ['Alice 交易', r.aliceTx],
+          ['舊鏈', r.oldHash],
+          ['新鏈', r.newHash],
+        ]) {
+          const p = document.createElement('p');
+          p.textContent = s + ' ';
+          const cd = document.createElement('code');
+          cd.textContent = v;
+          p.append(cd);
+          $('proof').append(p);
+        }
+      }
+      for (const k of ['variant', 'amount', 'depth']) $(k).onchange = trace;
+      for (const [k, v] of Object.entries(types)) {
+        const rows = trials.filter((r) => r.scenario === k);
+        tr('counts', [
+          v,
+          rows.length,
+          rows.filter((r) => r.baselineWrong).length,
+          rows.filter((r) => r.repairedWrong).length,
+        ]);
+      }
+      const forks = trials.filter((r) => r.scenario !== 'normal');
+      tr(
+        'counts',
+        [
+          '替換合計',
+          forks.length,
+          forks.filter((r) => r.baselineWrong).length,
+          forks.filter((r) => r.repairedWrong).length,
+        ],
+        'total',
+      );
+      for (const n of [10, 50, 200]) {
+        const r = scale.find((x) => x.prefixOrders === n);
+        tr('sizes', [n, r.fullLogReads, r.incLogReads]);
+      }
+      function policy() {
+        const k = +$('policy').value;
+        const stats = (fn, name) => {
+          const exposed = trials.filter(
+            (r) =>
+              ['pending', 'cancelled'].includes(r.scenario) && r.confirmations >= fn(+r.units / 1e6),
+          );
+          const waits = trials.filter((r) => r.scenario === 'normal').map((r) => r[name + 'Wait']);
+          return {
+            value: exposed.reduce((a, r) => a + +r.units / 1e6, 0),
+            n: exposed.length,
+            avg: waits.reduce((x, y) => x + y, 0) / waits.length,
+            max: Math.max(...waits),
+          };
+        };
+        const f = stats(() => k, 'k' + k),
+          t = stats((u) => (u <= 5 ? 1 : u <= 20 ? 2 : u <= 100 ? 4 : 5), 'tiered');
+        $('baseLabel').textContent = '固定 ' + k + ' 次';
+        $('fixedBar').value = f.value;
+        $('tierBar').value = t.value;
+        $('fixedValue').textContent = num(f.value);
+        $('tierValue').textContent = num(t.value);
+        $('policyTable').replaceChildren();
+        for (const [name, x] of [
+          ['固定 ' + k + ' 次', f],
+          ['金額分級', t],
+        ])
+          tr('policyTable', [name, x.n + ' 筆', x.avg + ' 個', x.max + ' 個']);
+        const gap = f.value - t.value;
+        $('difference').textContent =
+          (gap > 0 ? '少 ' : '多 ') + Math.abs((100 * gap) / f.value).toFixed(1) + '%';
+        $('difference').className = 'measure ' + (gap < 0 ? 'hot' : '');
+        $('explain').textContent =
+          '分級策略的暴露額比固定 ' +
+          k +
+          ' 次' +
+          (gap > 0 ? '少 ' : '多 ') +
+          num(Math.abs(gap)) +
+          ' dUSD。' +
+          (k === 3 ? '兩者平均都多等 2 個區塊。' : '兩者的平均等待時間不同。');
+      }
+      $('policy').onchange = policy;
+      policy();
+      trace();
+      show(0);
+    </script>
+  </body>
+</html>

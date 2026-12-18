@@ -1,0 +1,35 @@
+# Installed and generated files
+node_modules/
+artifacts/
+data/
+results/
+coverage/
+*.log
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Local environment, credentials and editors
+.env
+.env.*
+!.env.example
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*Zone.Identifier
+
+# Personal drafts, rehearsal materials and archives
+*.docx
+~$*
+*.zip
+**/StablePay_Guide.*
+**/StablePay_GitHub_Guide.*

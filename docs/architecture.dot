@@ -1,0 +1,17 @@
+digraph {
+graph[rankdir=TB,bgcolor="white",nodesep=0.42,ranksep=0.4,margin=.04,pad=.1]
+node[shape=box,style="rounded,filled",fillcolor="#EDF4F2",fontname="Noto Sans CJK TC",fontsize=16,fontcolor="#17353c",color="#739693",penwidth=1.3,margin=".2,.1"]
+edge[color="#46726C",fontcolor="#355B54",arrowsize=.73,fontsize=13,fontname="Noto Sans CJK TC",penwidth=1.6]
+ui[label="商家操作頁面\n開單、收款、查看確認數"]
+web[label="Node.js 服務\n依序處理請求與讀取餘額"]
+contracts[label="本機 EVM\nStablePay 與 MockUSD",fillcolor="#193F48",fontcolor="white"]
+db[label="SQLite 帳本\n區塊、事件、訂單、修復紀錄"]
+sync[label="事件索引器\n比對雜湊與重建受影響訂單",fillcolor="#D7EFE7"]
+{rank=same;ui;web;contracts}
+{rank=same;db;sync}
+ui->web [label="  HTTP  ",dir=both]
+web->contracts [label="  交易  "]
+contracts->sync [label="   區塊標頭與事件"]
+web->db [label="   查詢對帳結果",dir=back]
+db->sync [dir=back,label="  交易提交  "]
+}
